@@ -110,7 +110,7 @@ tbody td{padding:8px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 </div>
 </div>
 
-<div style="background:#fff7ed;border-bottom:2px solid #f59e0b;color:#92400e;font-size:12px;padding:6px 24px"><b>VERSÃO TEMPORÁRIA (teste Supply).</b> Só lê o espelho do Supply e mostra a situação de cada item. Não grava nada nos produtos. Para usar, entre com e-mail e senha de administrador.</div>
+<div style="background:#fff7ed;border-bottom:2px solid #f59e0b;color:#92400e;font-size:12px;padding:6px 24px"><b>VERSÃO TEMPORÁRIA (teste Supply).</b> Regra simulada: Ativos = ativo no Supply e sem estar em desenvolvimento; preço, categoria e porte vêm do cadastro atual; fora de linha/excluídos continuam inativos. Não grava nada nos produtos. Para usar, entre com e-mail e senha de administrador.</div>
 <div class="tabs">
 <div class="tab active" onclick="showTab('produtos',this)">Produtos</div>
 <div class="tab admin-only hidden" onclick="showTab('estados',this)">Estados</div>
@@ -127,7 +127,7 @@ tbody td{padding:8px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 <div class="panel-header"><div><div class="panel-title">Cadastro de Produtos</div><div class="panel-sub" id="prodSub"></div></div>
 <div style="display:flex;gap:8px;align-items:center">
 <select id="prodTabela" class="select-sm" onchange="loadProdutos()"><option value="1">Revendas</option><option value="2">BMAX</option><option value="3">Revendas Teste</option></select>
-<select id="prodStatusFilter" class="select-sm" onchange="loadProdutos()"><option value="ativo">Ativos</option><option value="fora_de_linha">Fora de linha</option><option value="excluido">Excluídos</option><option value="todos">Todos os status</option></select>
+<select id="prodStatusFilter" class="select-sm" onchange="loadProdutos()"><option value="ativo">Ativos</option><option value="inativo_supply">Inativos pelo Supply (teste)</option><option value="fora_de_linha">Fora de linha</option><option value="excluido">Excluídos</option><option value="todos">Todos os status</option></select>
 <select id="prodCatFilter" class="select-sm" onchange="filterProdutos()"><option value="TODAS">Todas as categorias</option></select>
 <select id="prodSupplyFilter" class="select-sm" onchange="filterProdutos()"><option value="">Supply: todos</option><option value="ativo">Supply: ativo</option><option value="dev">Supply: em desenvolvimento</option><option value="inativo">Supply: inativo</option><option value="nao_existe">Não existe no Supply (manual)</option><option value="alerta">Somente com alerta</option></select>
 <button class="btn btn-outline btn-sm admin-only hidden" onclick="baixarDeParaSupply()">⬇ De-para Supply (CSV)</button>
@@ -473,7 +473,7 @@ async function loadProdutos(){
     try {
         const tid = document.getElementById('prodTabela').value;
         const statusF = document.getElementById('prodStatusFilter').value;
-        const statusQ = statusF==='todos' ? '' : '&status=eq.'+statusF;
+        const statusQ = statusF==='todos' ? '' : '&status=eq.'+(statusF==='inativo_supply'?'ativo':statusF);
         const [prods, cats] = await Promise.all([
             sb('/produtos?tabela_id=eq.'+tid+statusQ+'&select=*,categorias(nome)&order=modelo'),
             sb('/categorias?tabela_id=eq.'+tid+'&select=id,nome&order=ordem')
@@ -482,6 +482,11 @@ async function loadProdutos(){
         const catSel=document.getElementById('prodCatFilter');
         catSel.innerHTML='<option value="TODAS">Todas as categorias</option>'+cats.map(c=>`<option value="${c.nome}">${c.nome}</option>`).join('');
         await loadSupply();
+        if(SUPPLY){
+            const fora=p=>['dev','inativo'].includes(supplySit(p.codigo));
+            if(statusF==='ativo') allProd=allProd.filter(p=>!fora(p));
+            if(statusF==='inativo_supply') allProd=allProd.filter(fora);
+        }
         filterProdutos();
     } catch (e) {
         document.getElementById('prodTableWrap').innerHTML = `<div style="text-align:center;padding:20px;color:#dc2626">Erro ao carregar produtos: ${e.message}</div>`;
@@ -746,7 +751,7 @@ function supplySit(cod){
 function supplyAlerta(p){
     const sit=supplySit(p.codigo);
     if(p.status==='ativo') return sit==='dev'||sit==='inativo'||sit==='nao_existe';
-    return sit==='ativo';
+    return false;
 }
 function supplyBadge(p){
     const sit=supplySit(p.codigo); if(!sit)return '';
@@ -755,10 +760,9 @@ function supplyBadge(p){
     return ` <span class="size-badge" style="background:${m[0]};color:${m[1]}">${m[2]}${rep}</span>`;
 }
 const SUP_ACAO={
-  ativo_dev:'SAIRIA da tabela: item em desenvolvimento no Supply',
-  ativo_inativo:'SAIRIA da tabela: item descontinuado no Supply',
-  ativo_nao_existe:'MANTER como item manual (não existe no Supply) - confirmar',
-  inativo_ativo:'Supply ativo, mas aqui está fora de linha/excluído - decidir se volta'
+  ativo_dev:'SAIRIA dos Ativos: item em desenvolvimento no Supply',
+  ativo_inativo:'SAIRIA dos Ativos: item descontinuado no Supply',
+  ativo_nao_existe:'Não existe no Supply: fica como item manual (criação manual será liberada depois)'
 };
 async function baixarDeParaSupply(){
     const sup=await loadSupply(); if(!sup)return;
