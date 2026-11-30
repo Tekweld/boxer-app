@@ -110,7 +110,7 @@ tbody td{padding:8px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 </div>
 </div>
 
-<div style="background:#fff7ed;border-bottom:2px solid #f59e0b;color:#92400e;font-size:12px;padding:6px 24px"><b>VERSÃO TEMPORÁRIA (teste Supply).</b> Regra simulada: Ativos = ativo no Supply e sem estar em desenvolvimento; preço, categoria e porte vêm do cadastro atual; fora de linha/excluídos continuam inativos. Não grava nada nos produtos. Para usar, entre com e-mail e senha de administrador.</div>
+<div style="background:#fff7ed;border-bottom:2px solid #f59e0b;color:#92400e;font-size:12px;padding:6px 24px"><b>VERSÃO TEMPORÁRIA (teste Supply).</b> Regra simulada: Ativos = ativo no Supply e sem estar em desenvolvimento (itens do Supply sem cadastro aparecem na categoria Teste, porte Pequenas, sem preço, só na tela); preço, categoria e porte vêm do cadastro atual; fora de linha/excluídos continuam inativos. Não grava nada nos produtos. Para usar, entre com e-mail e senha de administrador.</div>
 <div class="tabs">
 <div class="tab active" onclick="showTab('produtos',this)">Produtos</div>
 <div class="tab admin-only hidden" onclick="showTab('estados',this)">Estados</div>
@@ -486,6 +486,18 @@ async function loadProdutos(){
             const fora=p=>['dev','inativo'].includes(supplySit(p.codigo));
             if(statusF==='ativo') allProd=allProd.filter(p=>!fora(p));
             if(statusF==='inativo_supply') allProd=allProd.filter(fora);
+            if(statusF==='ativo'||statusF==='todos'){
+                // itens ativos no Supply sem cadastro nesta tabela: aparecem so na tela (nao gravam), categoria Teste, porte Pequenas, sem preco
+                const jaTem=new Set((await sb('/produtos?tabela_id=eq.'+tid+'&select=codigo&limit=1000')).map(x=>String(x.codigo).trim()));
+                const fmt=n=>{const d=String(n||'').replace(/\D/g,'');return d.length===8?d.slice(0,4)+'.'+d.slice(4,6)+'.'+d.slice(6):(n||'');};
+                for(const [cod,l] of SUPPLY){
+                    if(jaTem.has(cod))continue;
+                    const ref=l.find(i=>i.ativo&&!i.em_desenvolvimento); if(!ref)continue;
+                    allProd.push({id:null,_supply:true,tabela_id:+tid,codigo:cod,modelo:ref.nome||cod,cat:'Teste',pv_sp:null,porte:'Pequenas',icms:0,ipi:0,ncm:fmt(ref.ncm),status:'ativo'});
+                }
+                allProd.sort((a,b)=>String(a.modelo).localeCompare(String(b.modelo)));
+                if(!catSel.querySelector('option[value="Teste"]'))catSel.insertAdjacentHTML('beforeend','<option value="Teste">Teste (somente Supply)</option>');
+            }
         }
         filterProdutos();
     } catch (e) {
@@ -537,6 +549,7 @@ function renderProd(ps){
             acoes+=` <button class="btn btn-outline btn-sm" onclick="reativarProd(${p.id},'${nomeEsc}')">Reativar</button>`;
             if(IS_ADMIN && p.status!=='excluido') acoes+=` <button class="btn btn-danger btn-sm" onclick="delProd(${p.id},'${nomeEsc}')">Excluir</button>`;
         }
+        if(p._supply) acoes='<span style="color:#a0aec0;font-size:11px">só Supply (teste)</span>';
         const recente=p.atualizado_em && (Date.now()-new Date(p.atualizado_em).getTime())<seteDiasMs;
         const novaTag=recente?' <span class="size-badge" style="background:#dcfce7;color:#166534" title="Atualizado em '+new Date(p.atualizado_em).toLocaleDateString('pt-BR')+'">🆕 ATUALIZADO</span>':'';
         h+=`<tr${semPreco?' style="background:#fffbeb"':''}><td style="font-family:monospace;font-size:12px">${p.codigo}</td><td>${p.modelo} ${statusBadge[p.status]||''}${novaTag}${supplyBadge(p)}</td><td style="color:#718096;font-size:12px">${p.cat}</td><td class="text-right" style="font-weight:600${semPreco?';color:#b45309':''}">${semPreco?'⚠️ SEM PREÇO':'R$ '+parseFloat(p.pv_sp).toFixed(2)}</td><td class="text-center"><span class="size-badge ${sm[p.porte]||''}">${sl[p.porte]||p.porte}</span></td><td class="text-right">${p.icms}%</td><td class="text-right">${p.ipi}%</td><td style="color:#a0aec0;font-size:11px">${p.ncm}</td><td class="text-center" style="white-space:nowrap">${acoes}</td></tr>`;
