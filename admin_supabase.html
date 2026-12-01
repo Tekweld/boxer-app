@@ -762,7 +762,10 @@ function renderAumento(){
 <div class="panel-header" style="padding:8px 0"><div class="panel-title" style="font-size:14px">Regras do plano (${AUM_REGRAS.length})</div>
 <div style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="openRegraAumento()">+ Regra</button>
 <button class="btn btn-outline btn-sm" onclick="simularAumento()">Simular impacto</button>
-<button class="btn btn-outline btn-sm" onclick="comunicadoAumento()">Gerar comunicado</button></div></div>
+<button class="btn btn-outline btn-sm" onclick="comunicadoAumento()">Gerar comunicado</button>
+<button class="btn btn-warn btn-sm" onclick="previaReducoes()">Aplicar reduções agora</button>
+<button class="btn btn-outline btn-sm" onclick="publicarFuturo()">Publicar tabela JAN/2027</button>
+<button class="btn btn-outline btn-sm" onclick="despublicarFuturo()">Despublicar</button></div></div>
 <div style="overflow:auto"><table><thead><tr><th>Tabela</th><th>Escopo</th><th>Alvo</th><th class="text-right">Percentual</th><th>Observação</th><th></th></tr></thead>
 <tbody>${rows||'<tr><td colspan="6" style="color:#718096;padding:16px">Nenhuma regra. Use “+ Regra”.</td></tr>'}</tbody></table></div>
 <div id="aumSim" style="margin-top:16px"></div>`;
@@ -881,6 +884,54 @@ function imprimirComunicado(){
 <p>Prezados parceiros,</p><p>${intro}</p>${window._comBlocos}<p style="margin-top:24px">${fim}</p>
 <button onclick="print()" style="margin-top:16px;padding:8px 16px">Imprimir / Salvar PDF</button></body></html>`);
     w.document.close();
+}
+
+
+// ===== Reduções imediatas + publicação da tabela futura =====
+async function aumLinhasNegativas(){
+    const tabs=[...new Set(AUM_REGRAS.filter(r=>r.percentual<0).map(r=>r.tabela_id))];
+    let all=[];
+    for(const t of tabs)all=all.concat(await sb('/rpc/reajuste_simular?tabela_id=eq.'+t+'&percentual=lt.0&limit=1000','POST',{p_plano:AUM_PLANO.id}));
+    return all;
+}
+async function previaReducoes(){
+    if(!AUM_REGRAS.some(r=>r.percentual<0)){toast('Não há regras de redução ativas neste plano','error');return;}
+    try{
+        const rows=(await aumLinhasNegativas()).filter(r=>+r.pv_novo!==+r.pv_atual).sort((a,b)=>String(a.codigo).localeCompare(String(b.codigo)));
+        if(!rows.length){toast('Nenhum produto afetado','error');return;}
+        openModal(`<h3>Aplicar reduções agora</h3>
+<p style="font-size:13px;color:#718096;margin-bottom:8px"><b>${rows.length}</b> produto(s) terão o PV SP reduzido <b>imediatamente na tabela atual</b> (grava em produção). As regras de redução serão desativadas no plano, para não entrarem na tabela JAN/2027. Um backup CSV (código, preço anterior e novo) será baixado ao confirmar.</p>
+<div style="max-height:320px;overflow:auto;border:1px solid #e2e8f0;border-radius:8px"><table style="font-size:12px"><thead><tr><th>Tabela</th><th>Código</th><th>Descrição</th><th class="text-right">Atual</th><th class="text-right">Novo</th><th class="text-right">%</th></tr></thead><tbody>
+${rows.map(r=>`<tr><td>${aumEsc(aumTab(r.tabela_id))}</td><td>${aumEsc(r.codigo)}</td><td>${aumEsc(r.modelo)}</td><td class="text-right">${(+r.pv_atual).toFixed(2)}</td><td class="text-right" style="font-weight:600;color:#e30613">${(+r.pv_novo).toFixed(2)}</td><td class="text-right">${aumPct(r.percentual)}</td></tr>`).join('')}</tbody></table></div>
+<div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-danger" id="btnAplicaRed" onclick="aplicarReducoes()">Aplicar agora (grava em produção)</button></div>`);
+    }catch(e){toast('Erro: '+e.message,'error');}
+}
+async function aplicarReducoes(){
+    if(!confirm('Confirma aplicar AGORA as reduções na tabela atual? A ação grava em produção.'))return;
+    const b=document.getElementById('btnAplicaRed');b.disabled=true;b.textContent='Aplicando...';
+    try{
+        const rows=await sb('/rpc/reajuste_aplicar_reducoes','POST',{p_plano:AUM_PLANO.id});
+        const csv=['tabela;codigo;modelo;pv_anterior;pv_novo;percentual'].concat(rows.map(r=>[aumTab(r.tabela_id),r.codigo,r.modelo,r.pv_anterior,r.pv_novo,r.percentual].map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(';'))).join('\n');
+        const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='backup-reducoes-'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+        const vistos=new Set(),linhas=[];
+        rows.forEach(r=>{if(!vistos.has(r.codigo)){vistos.add(r.codigo);linhas.push('• '+r.codigo+' - '+r.modelo);}});
+        const txt='*Boxer Soldas | Redução de preços*\n\nInformamos que os itens abaixo tiveram o preço de tabela *reduzido* e já estão atualizados na tabela de preços:\n\n'+linhas.join('\n')+'\n\nQualquer dúvida, fale com seu gestor comercial.';
+        openModal(`<h3>${rows.length} produto(s) reduzidos</h3><p style="font-size:12px;color:#718096;margin-bottom:8px">Backup baixado. Texto para o WhatsApp dos vendedores:</p>
+<textarea id="wa_txt" style="width:100%;height:300px;font-family:Outfit;font-size:13px">${aumEsc(txt)}</textarea>
+<div class="form-actions"><button class="btn btn-outline" onclick="closeModal();loadAumentoPlano()">Fechar</button><button class="btn btn-primary" onclick="navigator.clipboard.writeText(document.getElementById('wa_txt').value).then(()=>toast('Texto copiado'))">Copiar texto</button></div>`);
+    }catch(e){toast('Erro: '+e.message,'error');b.disabled=false;b.textContent='Aplicar agora (grava em produção)';}
+}
+async function publicarFuturo(){
+    if(!confirm('Publicar os preços futuros deste plano na tabela JAN/2027 (visível a quem tiver o link)? Substitui a publicação anterior.'))return;
+    try{
+        const n=await sb('/rpc/reajuste_publicar','POST',{p_plano:AUM_PLANO.id});
+        toast(n+' preços futuros publicados');
+        openModal(`<h3>Tabela JAN/2027 publicada</h3><p style="font-size:13px;margin-bottom:8px">${n} item(ns) com reajuste. Link para os vendedores:</p><input readonly style="width:100%" value="https://app.boxersoldas.com.br/tabela-de-precos-2027.html?t=1" onclick="this.select()"><div class="form-actions"><button class="btn btn-primary" onclick="closeModal()">Fechar</button></div>`);
+    }catch(e){toast(/reducoes nao aplicadas/.test(e.message)?'Aplique as reduções antes de publicar':'Erro: '+e.message,'error');}
+}
+async function despublicarFuturo(){
+    if(!confirm('Despublicar a tabela JAN/2027? O link deixa de mostrar preços futuros.'))return;
+    try{await sb('/rpc/reajuste_despublicar','POST',{});toast('Tabela JAN/2027 despublicada');}catch(e){toast('Erro: '+e.message,'error');}
 }
 
 // USO DA TABELA (log da tela de teste com login)
