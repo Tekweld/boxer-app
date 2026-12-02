@@ -36,6 +36,8 @@ Fórmula: `tabela = pv_sp × estados.mult_4_icms ÷ (1 − estados.mult_total/10
 | Ecommerce 1 / 2 | 1,10 / 1,18 | 1,10 / 1,18 | não vende |
 | BMax 1 / 2 / 3 | 0,92 / 0,96 / 1,00 | idem | idem |
 
+**O que é o botão BMax:** é a nova forma de formar o preço das revendas do **projeto BMax**. Essas revendas passam a usar essa condição no lugar da tabela anterior (Física/varejo); os representantes sabem quais revendas usar. Sinalizar isso sempre que a tabela for explicada (a tela mostra um aviso ao selecionar BMax e o texto das Regras traz a mesma frase).
+
 Classe Física = valor do pedido (acima de R$ 20 mil / acima de R$ 7 mil / até R$ 6.999). Híbrido e Ecommerce: 1 = sem ocorrência, 2 = com ocorrência; sem classe 3; Ecommerce só itens PMA e sem máquinas Grandes.
 
 Consequência aceita: no **Híbrido classe 2**, 522 dos 549 itens ficam mais baratos que em 2026 (1,10 para 1,08; Grandes 1,18 para 1,08). Não voltar aos multiplicadores de 2026.
