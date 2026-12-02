@@ -994,7 +994,7 @@ async function load() {
 }
 
 async function carregarDados(recarga) {
-    const [tabelaRes, estadosRes, multsRes, prodsRes, catsRes, comsRes, estoqueRes, pmaRes, futuroRes] = await Promise.all([
+    const [tabelaRes, estadosRes, multsRes, prodsRes, catsRes, comsRes, estoqueRes, pmaRes, futuroRes, futuroRevRes] = await Promise.all([
         sbFetch('/tabelas?id=in.('+TID+','+MULT_TID+')&select=*'),
         sbFetch('/estados?select=uf,mult_4_icms,mult_total,bmax_ativo' + (ICMS18_ATIVO ? ',mult_icms18' : '') + '&order=uf'),
         sbFetch('/multiplicadores?tabela_id=eq.'+MULT_TID+'&select=segmento,classe,porte,categoria_grupo,valor'),
@@ -1003,7 +1003,9 @@ async function carregarDados(recarga) {
         sbFetch('/comissoes?tabela_id=eq.'+TID+'&select=segmento,classe,categoria_grupo,rep_pct,revenda_pct,vendedor_tecnico_pct'),
         IS_TEST ? sbFetchAll('/estoque_zenerp?select=codigo,quantity_balance') : Promise.resolve([]),
         TID === 1 ? sbFetch('/tabela_pma_itens?ativo=eq.true&select=codigo,grupo,teto_hibrido,teto_ecommerce,pma_brl').catch(() => []) : Promise.resolve([]),
-        sbFetch('/preco_futuro?tabela_id=eq.' + TID + '&select=codigo,pv_sp_novo,vigencia&limit=2000').catch(() => [])
+        sbFetch('/preco_futuro?tabela_id=eq.' + TID + '&select=codigo,pv_sp_novo,vigencia&limit=2000').catch(() => []),
+        // BMAX (tabela 2): as maquinas seguem a Revendas (pv_sp = Revendas x 1,308, regra do banco: trigger sync_bmax_pv_sp_from_revenda), entao o reajuste da Revendas vale aqui automaticamente
+        TID === 2 ? sbFetch('/preco_futuro?tabela_id=eq.1&select=codigo,pv_sp_novo,vigencia&limit=2000').catch(() => []) : Promise.resolve([])
     ]);
     PMAI = {}; (pmaRes || []).forEach(r => { PMAI[r.codigo] = r; });
 
@@ -1029,7 +1031,14 @@ async function carregarDados(recarga) {
 
     const FUT = {}; (futuroRes || []).forEach(f => { FUT[String(f.codigo).trim()] = parseFloat(f.pv_sp_novo); });
     prodsRes.forEach(p => { const n = FUT[String(p.codigo).trim()]; if (n) p.pv_sp = n; });
-    window.VIG_FUTURA = (futuroRes && futuroRes[0] && futuroRes[0].vigencia) ? futuroRes[0].vigencia.split('-').reverse().join('/') : '01/01/2027';
+    // BMAX: maquinas = preco futuro da Revendas x 1,308 (mesmo calculo do banco); laser e robo seguem o proprio plano da tabela 2
+    let nSync = 0;
+    if (TID === 2) {
+        const FR = {}; (futuroRevRes || []).forEach(f => { FR[String(f.codigo).trim()] = parseFloat(f.pv_sp_novo); });
+        prodsRes.forEach(p => { if (catGroupById[p.categoria_id] === 'Máquinas') { const n = FR[String(p.codigo).trim()]; if (n && !FUT[String(p.codigo).trim()]) { p.pv_sp = Math.round(n * 1.308 * 100) / 100; nSync++; } } });
+    }
+    window.N_FUT_APLICADO = Object.keys(FUT).length + nSync;
+    window.VIG_FUTURA = ((futuroRes && futuroRes[0] && futuroRes[0].vigencia) || (futuroRevRes && futuroRevRes[0] && futuroRevRes[0].vigencia)) ? ((futuroRes && futuroRes[0] && futuroRes[0].vigencia) || futuroRevRes[0].vigencia).split('-').reverse().join('/') : '01/01/2027';
     P = prodsRes.map(p => ({...p, cat: catMap[p.categoria_id] || 'SEM CATEGORIA', catGroup: catGroupById[p.categoria_id] || null}));
 
     PBY = {}; P.forEach(p => { PBY[p.codigo] = p; });
@@ -1046,7 +1055,7 @@ async function carregarDados(recarga) {
 
     const atualizado = new Date(tabela.atualizado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
     TABELA_ATUALIZADA_EM = tabelaRes.slice().sort((a, b) => a.id - b.id).map(x => x.atualizado_em).join('|');
-    document.getElementById('pageSubtitle').textContent = `PREÇOS VÁLIDOS A PARTIR DE ${window.VIG_FUTURA} · ${P.length} produtos${(futuroRes && futuroRes.length) ? '' : ' · nenhum reajuste publicado ainda'}`;
+    document.getElementById('pageSubtitle').textContent = `PREÇOS VÁLIDOS A PARTIR DE ${window.VIG_FUTURA} · ${P.length} produtos${window.N_FUT_APLICADO ? '' : ' · nenhum reajuste publicado ainda'}`;
 
     if (IS_AUTO) {
         document.getElementById('pageTitle').innerHTML = 'Tabela de Preços Boxer <img src="bpartner-logo.png" alt="BPartner" style="height:28px;vertical-align:middle;margin-left:10px">';
