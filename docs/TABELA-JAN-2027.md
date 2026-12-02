@@ -67,12 +67,21 @@ Plano `Reajuste JAN/2027`, vigência 01/01/2027, status **aprovado**. Regras por
 
 ## 8. Desligado e pendente
 1. **ICMS 18% (SP) para 4% (fora de SP):** fator 0,75 em `estados.mult_icms18` (existe, editável na aba Estados). Na página `ICMS18_ATIVO=false`; o Hub não usa. Ligar só após validar um preço de referência (ex.: Arame em MG/AM) e confirmar a composição do `mult_total`. 458 itens têm ICMS 18% em SP; ligado, o preço fora de SP cai cerca de 19% neles.
-2. **PMA:** gerar novo documento/PDF e recalcular `pma_brl` (padrão Física 3 SP × 1,42, final 9; a Física 3 mudou).
+2. **PMA 2027:** em andamento (rascunho de planilha e PDF; ver §9b). Falta fechar MINI MONSTRO, HARDCUT 52 e HARDCUT 52 BV, gerar o PDF final para o link da política de revendas e recalcular `tabela_pma_itens.pma_brl` se o André quiser o banco alinhado (o valor em R$ do PMA vive só no documento).
 3. **Virada:** falta a função de aplicar os aumentos na tabela oficial (só existe a de reduções); só com "pode" e data de vigência. A BMAX acompanha pelo trigger.
 4. **Comunicar à equipe:** Híbrido 2 mais barato, Ecommerce +7% a +21%, Física Grandes +8% a +17%, BMAX Máquinas, e as reduções de 43 itens.
 
 ## 9. Referências de análise (SP, vendas BAV 2026 até 16/11, R$ 91,5 mi)
 Reajuste de lista ponderado por receita: +4,15% (média simples dos 549: +0,46%). Preço final ponderado: Física +5,2% a +6,4%, Híbrido 1 +4,8%, Híbrido 2 +1,5%, Ecommerce +12% a +14,9%. Três canais (Física 2, Híbrido 1, Ecommerce 1): +6,7%. Média de 8% não é alcançável com teto de 8% por item (o teto fica perto de 6%).
+
+## 9b. PMA JAN/2027 (preço mínimo anunciado)
+Vigência **somente 01/01/2027**. Arquivos de trabalho (fora do repositório): `Tabela de Preços\PMA 2027\` (`Tabela PMA raiz_2027_RASCUNHO.xlsx`, `PMA 01-27_RASCUNHO.pdf`, `STATUS-PMA-2027.md`). Planilha e PDF vigentes: `Comercial\Geral\PMA\` (`Tabela PMA raiz_2026.xlsx`, `PMA 04-26.pdf`).
+- **Regra:** PMA = preço do Híbrido classe 1 (SP, 2027) ÷ 0,70, arredondado ao final 9 (30% de margem do Híbrido 1 no PMA). Grandes: Híbrido 1 × 1,30. Salvaguardas: nunca sobe menos que o reajuste do item, nunca reduz o PMA anterior, itens irmãos com o mesmo PMA.
+- **Lista:** 38 itens ordenados pelo valor do PMA (máscaras do mais barato ao mais caro). Entram DURAMAX 250, MIGFLEX 180 BV e HARDCUT 52 BV; saem TOUCH145 e todos os combos.
+- **Decididos pelo gerente comercial:** FLAMA 161 BV 979 (× 1,40), MINI FLAMA 659 (= TOUCH 150 BV), FLAMA 201/221 1.499, MIGFLEX 160 BV 2.899, MIGFLEX 180 BV 3.499, DURAMAX 250 2.199, ALUTIG 280 7.999, HARDMIG 325 FLEX 8.179.
+- **Pendentes:** MINI MONSTRO (549, 579 ou 589) e HARDCUT 52 / 52 BV (se o preço correto do 52 for o do BV, PMA 4.269).
+- **Teto mensal por item:** não aparece no PDF do PMA; fica somente na Política Comercial das Revendas (redação com critérios objetivos, revisão do advogado).
+- Margens de quem compra no PMA (SP, antes de frete): Física 1/2/3 cerca de 36/33/30%; Híbrido 1 e 2 cerca de 30% e 25%; Ecommerce 1 e 2 cerca de 24% e 18% (9% e 3% após taxa de marketplace de 15%).
 
 ## 10. Regras de trabalho
 - Não tocar `tabela-de-precos.html?t=1` nem `tabela_id=1` oficial sem "pode" explícito e vigência.
