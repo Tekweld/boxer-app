@@ -2132,26 +2132,38 @@ function orcCnpjInput() {
 function lerTelOrc() { try { return localStorage.getItem('orc_tel') || ''; } catch (e) { return ''; } }
 
 function abrirSolicitarOrc() {
+    const nomeIni = (window.ACESSO_NOME && window.ACESSO_NOME.indexOf('@') < 0) ? window.ACESSO_NOME : '';
     $('orcTitulo').textContent = 'Liberação para gerar orçamentos';
     $('orcSub').textContent = 'Seu e-mail (' + (USER ? USER.email : '') + ') não consta como vendedor no ZEN.';
-    $('orcCorpo').innerHTML = '<p style="font-size:13px;color:#4a5568;margin:0 0 12px">Você pode ver preços e disponibilidade. Para gerar orçamentos, peça a liberação a um administrador:</p>'
-        + '<div class="form-row"><label>Nome</label><input id="soNome" value="' + (window.ACESSO_NOME || '') + '"></div>'
-        + '<div class="form-row"><label>Telefone (DDD + número)</label><input id="soTel" placeholder="(19) 99999-9999"></div>'
-        + '<div class="form-row"><label>Empresa</label><input id="soEmp"></div>'
-        + '<div class="form-row"><label>Mensagem</label><input id="soMsg" placeholder="Opcional"></div>'
-        + '<p id="soRes" style="font-size:13px;margin:8px 0"></p>'
-        + '<div class="form-actions"><button class="btn btn-outline" onclick="fecharOrc()">Fechar</button><button class="btn btn-primary" id="soBtn" onclick="enviarSolicitarOrc()">Solicitar liberação</button></div>';
+    $('orcCorpo').innerHTML =
+        '<div class="orc-resumo">Você pode ver preços e disponibilidade normalmente. Para gerar orçamentos, a liberação é feita por um administrador da tabela. '
+        + 'O pedido vai para a equipe comercial da Boxer (aba <b>Acessos</b> do painel admin) e eles recebem um e-mail de aviso. Quando for aprovado, você recebe a resposta no e-mail <b>' + esc(USER ? USER.email : '') + '</b>.</div>'
+        + '<div class="orc-grid" id="soForm">'
+        + '<div><label>Nome completo *</label><input id="soNome" maxlength="120" placeholder="Seu nome" value="' + esc(nomeIni) + '"></div>'
+        + '<div><label>Celular com DDD *</label><input id="soTel" inputmode="tel" maxlength="15" placeholder="(11) 99999-9999" oninput="maskTel(this)"></div>'
+        + '<div><label>Empresa</label><input id="soEmp" maxlength="160" placeholder="Razão social ou nome fantasia"></div>'
+        + '<div><label>Motivo</label><input id="soMsg" maxlength="400" placeholder="Ex.: sou vendedor da empresa X"></div>'
+        + '</div>'
+        + '<p id="soRes" style="font-size:13px;margin:10px 0 0;color:#c53030"></p>'
+        + '<div class="orc-acoes"><button class="orc-btn" onclick="fecharOrc()">Fechar</button><button class="orc-btn prim" id="soBtn" onclick="enviarSolicitarOrc()">Solicitar liberação</button></div>';
     $('orcOverlay').classList.add('show');
+    setTimeout(() => { const f = $(nomeIni ? 'soTel' : 'soNome'); if (f) f.focus(); }, 50);
 }
 async function enviarSolicitarOrc() {
     const nome = $('soNome').value.trim(), tel = ($('soTel').value || '').replace(/\D/g, '');
-    if (nome.length < 2) { $('soRes').textContent = 'Informe seu nome.'; return; }
-    if (!telValido(tel)) { $('soRes').textContent = 'Telefone inválido. Use DDD + número.'; return; }
-    $('soBtn').disabled = true;
+    const res = $('soRes'); res.style.color = '#c53030'; res.textContent = '';
+    if (nome.length < 3 || nome.indexOf('@') >= 0) { res.textContent = 'Informe seu nome completo (não o e-mail).'; return; }
+    if (tel.length !== 11 || tel[2] !== '9' || !telValido(tel)) { res.textContent = 'Informe o celular com DDD e 9 dígitos, por exemplo (19) 99999-9999.'; return; }
+    $('soBtn').disabled = true; $('soBtn').textContent = 'Enviando...';
     try {
-        const r = await chamarAcesso({ acao: 'solicitar', nome, email: USER.email, telefone: tel, empresa: $('soEmp').value, mensagem: 'Pede liberação para gerar orçamentos (tabela JAN/2027). ' + ($('soMsg').value || ''), website: '' });
-        $('soRes').textContent = (r.status === 'pendente' || r.status === 'ja_liberado') ? 'Sua solicitação já está em análise.' : 'Solicitação enviada. Você receberá um e-mail quando for liberada.';
-    } catch (e) { $('soRes').textContent = 'Não foi possível enviar agora. Tente novamente.'; $('soBtn').disabled = false; }
+        const r = await chamarAcesso({ acao: 'solicitar', nome, email: USER.email, telefone: tel, empresa: $('soEmp').value.trim(), mensagem: 'Pede liberação para gerar orçamentos (tabela JAN/2027). ' + ($('soMsg').value || '').trim(), website: '' });
+        logUso('solicitar_liberacao_orcamento', { status: r.status || null });
+        const pend = r.status === 'pendente'; const jaLib = r.status === 'ja_liberado';
+        const lim = r.status === 'limite';
+        $('orcCorpo').innerHTML = '<div class="orc-resumo"><b>' + (lim ? 'Muitas solicitações em 24 horas.' : jaLib ? 'Seu e-mail já está liberado.' : pend ? 'Sua solicitação já está em análise.' : 'Solicitação enviada!') + '</b><br>'
+            + (lim ? 'Tente novamente amanhã ou fale com o seu contato comercial na Boxer.' : jaLib ? 'Atualize a página (ou saia e entre de novo) para o orçamento ser liberado.' : 'Ela foi para os administradores da tabela (equipe comercial Boxer). Quando for aprovada, você recebe um e-mail em <b>' + esc(USER.email) + '</b> e passa a poder gerar orçamentos nesta mesma tela. Enquanto isso, preços e disponibilidade continuam liberados.') + '</div>'
+            + '<div class="orc-acoes"><button class="orc-btn prim" onclick="fecharOrc()">Entendi</button></div>';
+    } catch (e) { res.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.'; $('soBtn').disabled = false; $('soBtn').textContent = 'Solicitar liberação'; }
 }
 function abrirOrcamento() {
     const itens = itensDoPedido();
