@@ -926,7 +926,7 @@ async function publicarFuturo(){
     try{
         const n=await sb('/rpc/reajuste_publicar','POST',{p_plano:AUM_PLANO.id});
         toast(n+' preços futuros publicados');
-        openModal(`<h3>Tabela JAN/2027 publicada</h3><p style="font-size:13px;margin-bottom:8px">${n} item(ns) com reajuste. Link para os vendedores:</p><input readonly style="width:100%" value="https://app.boxersoldas.com.br/tabela-de-precos-2027.html?t=1" onclick="this.select()"><div class="form-actions"><button class="btn btn-primary" onclick="closeModal()">Fechar</button></div>`);
+        openModal(`<h3>Tabela JAN/2027 publicada</h3><p style="font-size:13px;margin-bottom:8px">${n} item(ns) com reajuste. Link final para os vendedores (com orçamento e disponibilidade):</p><input readonly style="width:100%" value="https://app.boxersoldas.com.br/tabela-de-precos-2027-v2.html?t=1" onclick="this.select()"><p style="font-size:12px;color:#718096;margin:8px 0 4px">BMAX: <b>.../tabela-de-precos-2027-v2.html?t=2</b> · versão simples (reserva): .../tabela-de-precos-2027.html?t=1</p><div class="form-actions"><button class="btn btn-primary" onclick="closeModal()">Fechar</button></div>`);
     }catch(e){toast(/reducoes nao aplicadas/.test(e.message)?'Aplique as reduções antes de publicar':'Erro: '+e.message,'error');}
 }
 async function despublicarFuturo(){
