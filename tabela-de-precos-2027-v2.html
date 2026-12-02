@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tabela de Preços Boxer · JAN/2027</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1d327b">
+<meta name="color-scheme" content="light only">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4f8;color:#1a202c}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:#e2e8f0}::-webkit-scrollbar-thumb{background:#25bbee;border-radius:3px}
+.header{background:linear-gradient(135deg,#1d327b 0%,#162666 100%);border-bottom:3px solid #25bbee;padding:18px 24px}
+.header-inner{max-width:1400px;margin:0 auto}.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.logo-row h1{font-family:Outfit;font-size:22px;font-weight:700;color:#fff;letter-spacing:-.5px}
+.logo-row p{font-family:Outfit;font-size:12px;color:#93b4d4;margin-top:2px}
+.nav-btn{position:absolute;right:24px;top:18px;padding:10px 20px;border-radius:8px;border:2px solid #25bbee;background:rgba(37,187,238,.1);color:#fff;font-family:Outfit;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.nav-btn:hover{background:#25bbee;color:#fff}
+.filters-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.filter-label{font-family:Outfit;font-size:11px;color:#93b4d4;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px}
+.state-select{width:80px;height:30px;padding:0 4px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-size:13px;font-family:Outfit}
+.state-select option{color:#1a202c;background:#fff}
+.btn-group{display:flex;gap:4px}
+.fb{padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#c8ddf0;cursor:pointer;font-size:13px;transition:all .2s;font-family:Outfit;white-space:nowrap}
+.fb:hover{border-color:#25bbee;color:#fff}.fb.on{background:#25bbee;border-color:#25bbee;color:#fff;box-shadow:0 2px 8px rgba(29,50,123,.25)}
+.fb-classe{min-width:40px;text-align:center}
+.comissao-box{display:none;padding:8px 16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;margin-left:auto}
+.comissao-text{font-family:Outfit;font-size:14px;color:#fff;font-weight:500}
+.comissao-text span{color:#25bbee;font-weight:600}
+.content{max-width:1400px;margin:0 auto;padding:16px 24px;padding-bottom:90px}
+.search-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.search-input{flex:1 1 280px;padding:9px 14px;border-radius:8px;border:1px solid #c3cfe2;background:#fff;color:#1a202c;font-size:14px;outline:none;font-family:Outfit}
+.cat-select{padding:9px 14px;border-radius:8px;border:1px solid #c3cfe2;background:#fff;color:#1a202c;font-size:13px;min-width:220px;font-family:Outfit}
+.cat-header{padding:8px 16px;border-radius:8px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.cat-header span:first-child{font-family:Outfit;font-weight:600;font-size:14px;color:#fff}
+.cat-badge{font-family:Outfit;font-size:12px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.15);padding:2px 8px;border-radius:10px}
+.cat-group{margin-bottom:16px}.tbl-wrap{overflow:auto;border-radius:8px;border:1px solid #d0d8e8}
+table{width:100%;border-collapse:collapse;font-size:13px}thead tr{background:#1d327b}
+th{padding:8px 12px;color:#fff;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.al{text-align:left}.ar{text-align:right}.ac{text-align:center}
+tbody tr{border-bottom:1px solid #e2e8f0;transition:background .15s}tbody tr:nth-child(odd){background:#fff}tbody tr:nth-child(even){background:#eef2fa}tbody tr:hover{background:#dbeafe !important}
+td{padding:7px 12px}.td-code{color:#4a5568;font-variant-numeric:tabular-nums;font-size:12px}.td-name{color:#1a202c;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-price-base{text-align:right;color:#718096;font-variant-numeric:tabular-nums;font-size:12px}.td-price-final{text-align:right;color:#1d327b;font-weight:700;font-variant-numeric:tabular-nums}
+.td-pct{text-align:right;color:#718096;font-size:12px}.td-ncm{color:#a0aec0;font-size:11px}
+.size-badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;display:inline-block}
+.sz-peq{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}.sz-med{background:#fef9c3;color:#854d0e;border:1px solid #fde68a}.sz-grd{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}.sz-maq{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd}
+.footer{margin-top:24px;padding:16px;background:#fff;border-radius:10px;border:1px solid #d0d8e8}.footer p{font-family:Outfit;font-size:12px;color:#718096}.footer strong{color:#1d327b}
+.empty{text-align:center;padding:60px;color:#718096;font-family:Outfit}.loading{text-align:center;padding:80px;color:#718096;font-family:Outfit;font-size:16px}
+.error-box{text-align:center;padding:60px;font-family:Outfit}
+.error-box p{color:#991b1b;font-size:15px;margin-bottom:16px}
+.error-box button{background:#1d327b;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-family:Outfit;font-size:14px;font-weight:600;cursor:pointer}
+.error-box button:hover{background:#162666}
+/* === FASE 2: Seleção de itens para proposta === */
+.btn-sel{background:transparent;border:1px solid #d0d8e8;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:Outfit;font-size:12px;color:#718096;transition:all .15s;white-space:nowrap}
+.btn-sel:hover{border-color:#1d327b;color:#1d327b}
+.btn-sel.selecionado{background:#1d327b;border-color:#1d327b;color:#fff}
+tbody tr.row-sel{background:#e8f0fe !important}
+#barProposta{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#1d327b,#162666);border-top:3px solid #25bbee;padding:14px 24px;display:none;align-items:center;justify-content:space-between;z-index:1000;box-shadow:0 -4px 20px rgba(29,50,123,.3)}
+#barProposta.visible{display:flex}
+#barContador{font-family:Outfit;font-size:14px;color:#fff}
+#barContador strong{color:#25bbee;font-size:18px;font-weight:700;margin-right:4px}
+#btnGerar{background:#25bbee;color:#fff;border:none;border-radius:8px;padding:10px 24px;font-family:Outfit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s}
+#btnGerar:hover{background:#1ea8d8}
+#btnLimpar{background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:10px 16px;font-family:Outfit;font-size:13px;cursor:pointer;margin-right:12px}
+#btnLimpar:hover{color:#fff;border-color:rgba(255,255,255,.5)}
+/* === TESTE: login, banner, estoque e previsão === */
+body.locked .header,body.locked .content,body.locked #barProposta,body.locked #testBanner{display:none}
+#testBanner{background:#fef3c7;border-bottom:1px solid #fde68a;color:#92400e;font-family:Outfit;font-size:12px;padding:6px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#testBanner strong{letter-spacing:.5px}
+#testBanner .sp{flex:1}
+#testBanner a{color:#92400e;text-decoration:underline;cursor:pointer}
+#loginOverlay{position:fixed;inset:0;background:#f0f4f8;display:none;align-items:center;justify-content:center;z-index:3000;padding:16px}
+#loginOverlay.show{display:flex}
+.login-card{background:#fff;border-radius:12px;padding:36px;width:100%;max-width:400px;box-shadow:0 4px 24px rgba(0,0,0,.08);border:1px solid #e2e8f0;font-family:Outfit}
+.login-card h1{font-size:20px;color:#1d327b;font-weight:700;text-align:center;margin:12px 0 4px}
+.login-card p.sub{font-size:13px;color:#718096;text-align:center;margin-bottom:22px}
+.login-card .field{margin-bottom:14px}
+.login-card .field label{display:block;font-size:12px;font-weight:500;color:#4a5568;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.login-card .field input{width:100%;padding:10px 14px;border:1px solid #c3cfe2;border-radius:8px;font-size:14px;font-family:Outfit;outline:none}
+.login-card .field input:focus{border-color:#25bbee}
+.login-card .btn-login{width:100%;padding:12px;background:#1d327b;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:Outfit}
+.login-card .btn-login:hover{background:#162666}
+.login-card .btn-login:disabled{opacity:.6;cursor:default}
+.login-card .err-msg{background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;border:1px solid #fecaca;display:none}
+.login-card .err-msg.show{display:block}
+.login-card .links{text-align:center;margin-top:14px;font-size:12px}
+.login-card .links a{color:#1d327b;cursor:pointer;text-decoration:underline}
+.est{display:inline-block;min-width:30px;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.est.pos{background:#dcfce7;color:#166534}
+.est.zero{background:#e2e8f0;color:#4a5568}
+.est.none{color:#a0aec0;font-weight:400}
+.disp{font-family:Outfit;font-size:12px;font-weight:600;white-space:nowrap}
+.disp.ok{color:#166534}
+.disp.prev{color:#92400e}
+.disp.no{color:#b91c1c}
+.disp.muted{color:#a0aec0;font-weight:400}
+.disp-hora{font-family:Outfit;font-size:10px;color:#a0aec0;font-weight:400;margin-top:1px;cursor:help}
+.login-card .err-msg.ok{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.login-card .field textarea{width:100%;padding:10px 14px;border:1px solid #c3cfe2;border-radius:8px;font-size:14px;font-family:Outfit;outline:none;resize:vertical}
+.login-card .field textarea:focus{border-color:#25bbee}
+.link-btn{background:none;border:none;color:#1d327b;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.link-btn:disabled{color:#a0aec0;cursor:default;text-decoration:none}
+.info-i{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:#e8f0fe;color:#1d327b;font-size:12px;font-weight:700;cursor:pointer;margin-right:7px;font-style:normal;user-select:none}
+.info-i:hover,.info-i:focus{background:#1d327b;color:#fff;outline:none}
+#detOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:2500;padding:16px}
+#detOverlay.show{display:flex}
+.det-card{background:#fff;border-radius:12px;width:100%;max-width:680px;max-height:88vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:Outfit,sans-serif}
+.det-head{position:sticky;top:0;background:#fff;border-bottom:1px solid #e2e8f0;padding:16px 20px;display:flex;align-items:flex-start;gap:12px}
+.det-head h3{font-size:17px;color:#1d327b;font-weight:700;margin:0}
+.det-head .cod{font-size:12px;color:#718096;margin-top:2px}
+.det-x{margin-left:auto;background:none;border:none;font-size:22px;line-height:1;color:#718096;cursor:pointer;padding:0 4px}
+.det-x:hover{color:#1a202c}
+#detCorpo{padding:16px 20px 22px}
+.det-imgs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.det-imgs img{max-width:100%;max-height:260px;border-radius:8px;border:1px solid #e2e8f0;object-fit:contain;background:#f7fafc}
+.det-sec{margin-bottom:16px}
+.det-sec h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#718096;font-weight:600;margin:0 0 6px}
+.det-sec p{font-size:14px;color:#1a202c;line-height:1.55;margin:0}
+.det-lista{list-style:none;margin:0;padding:0;font-size:13.5px;color:#1a202c}
+.det-lista li{padding:5px 0;border-bottom:1px solid #f0f4f8}
+.det-tab{width:100%;border-collapse:collapse;font-size:13.5px}
+.det-tab td{padding:6px 0;border-bottom:1px solid #f0f4f8;vertical-align:top}
+.det-tab td:first-child{color:#718096;width:42%;padding-right:10px}
+.det-nota{font-size:12px;color:#718096;margin-top:6px}
+.nav-top{position:absolute;right:24px;top:18px;display:flex;gap:10px;align-items:center}
+.nav-top .nav-btn{position:static}
+.nav-btn.sec{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.nav-btn.sec:hover{background:rgba(255,255,255,.25)}
+#regrasOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:2600;padding:16px}
+#regrasOverlay.show{display:flex}
+#regrasOverlay .det-card{max-width:640px}
+.regras-uf{background:#eef2fa;border-radius:8px;padding:10px 14px;margin:14px 20px 4px;font-size:13.5px;color:#1d327b;font-weight:600}
+.regras-corpo{padding:8px 20px 20px;font-family:Outfit,sans-serif}
+.regras-corpo details{border-bottom:1px solid #e2e8f0;padding:10px 0}
+.regras-corpo summary{font-weight:600;color:#1d327b;cursor:pointer;font-size:14.5px}
+.regras-corpo h5{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#718096;margin:12px 0 6px}
+.regras-corpo p{font-size:13.5px;margin:6px 0;color:#1a202c}
+.regras-corpo .det-lista{margin:6px 0}
+.regras-tab th{text-align:left;font-size:11px;color:#718096;font-weight:600;padding:5px 8px 5px 0;border-bottom:2px solid #e2e8f0}
+.regras-tab td{padding:5px 8px 5px 0}
+.regras-tab td:first-child{width:auto;color:#1a202c}
+.regras-tab tr.uf-hit td{background:#fef9c3;font-weight:600}
+.regras-scroll{max-height:300px;overflow:auto;margin:6px 0}
+.chip{padding:9px 14px;border-radius:8px;border:1px solid #c3cfe2;background:#fff;color:#4a5568;font-size:13px;font-family:Outfit;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:#1d327b;color:#1d327b}
+.chip.on{background:#1d327b;border-color:#1d327b;color:#fff}
+.tag-mud{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:6px;background:#fef3c7;color:#92400e;vertical-align:middle;cursor:help}
+.tag-novo{background:#dcfce7;color:#166534}
+.tag-teto{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:#e0f2fe;color:#075985;vertical-align:middle;cursor:help;white-space:nowrap}
+.aviso-mult{font-size:12px;color:#92400e;background:#fef3c7;border-radius:6px;padding:6px 10px}
+#barTotal{font-family:Outfit;font-size:14px;color:#fff;margin-left:18px}
+#barTotal strong{color:#25bbee;font-size:18px}
+#barClasse{font-family:Outfit;font-size:12.5px;color:#c8ddf0;margin-left:18px}
+#barClasse b{color:#fff}
+#barClasse button{margin-left:8px;background:#fff;color:#1d327b;border:none;border-radius:6px;padding:5px 10px;font-family:Outfit;font-size:12px;font-weight:600;cursor:pointer}
+.barEsq{display:flex;align-items:center;flex-wrap:wrap;row-gap:6px}
+#barPag{margin-left:18px;font-family:Outfit;font-size:12.5px;color:#c8ddf0}
+#barPag select{font-family:Outfit;font-size:12.5px;padding:3px 6px;border-radius:6px;border:none;margin-left:4px}
+#barAlertas{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.bar-alerta{background:#e30613;color:#fff;border-radius:6px;padding:3px 9px;font-family:Outfit;font-size:12px;font-weight:600}
+.bar-alerta button{margin-left:8px;background:#fff;color:#e30613;border:none;border-radius:5px;padding:2px 8px;font-family:Outfit;font-size:12px;font-weight:700;cursor:pointer}
+.bar-info{background:rgba(255,255,255,.14);color:#fff;border-radius:6px;padding:3px 9px;font-family:Outfit;font-size:12px}
+.bar-info button{margin-left:8px;background:#fff;color:#1d327b;border:none;border-radius:5px;padding:2px 8px;font-family:Outfit;font-size:12px;font-weight:600;cursor:pointer}
+#btnOrc{background:#e30613;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-family:Outfit;font-size:14px;font-weight:600;cursor:pointer;margin-right:8px}
+#btnOrc:hover{background:#c20510}
+#orcOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:2700;padding:16px}
+#orcOverlay.show{display:flex}
+#orcOverlay .det-card{max-width:760px}
+#orcOverlay.larga .det-card{max-width:1040px;width:100%}
+.orc-corpo{padding:6px 22px 22px;font-family:Outfit,sans-serif;font-size:14px;color:#1a202c}
+.orc-resumo{background:#eef2fa;border-radius:8px;padding:10px 14px;margin:10px 0 14px;font-size:13.5px;color:#1d327b}
+.orc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.orc-grid .full{grid-column:1/-1}
+.orc-corpo label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:#718096;font-weight:500;margin-bottom:4px}
+.orc-corpo input,.orc-corpo textarea{width:100%;font-family:Outfit;font-size:14px;padding:9px 11px;border:1px solid #c3cfe2;border-radius:7px;outline:none}
+.orc-corpo input:focus,.orc-corpo textarea:focus{border-color:#25bbee}
+.orc-sec{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#1d327b;margin:14px 0 8px;font-weight:600}
+.orc-corpo input[readonly]{background:#f7fafc;color:#4a5568}
+.orc-av{background:#fff4e5;color:#9a5b00;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+.orc-err{background:#fee2e2;color:#991b1b;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px;display:none}
+.orc-acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.orc-btn{font-family:Outfit;font-size:14px;font-weight:600;border-radius:8px;padding:10px 18px;border:1px solid #c3cfe2;background:#fff;color:#1d327b;cursor:pointer;text-decoration:none;display:inline-block}
+.orc-btn.prim{background:#e30613;border-color:#e30613;color:#fff}
+.orc-btn.sm{padding:5px 10px;font-size:12.5px}
+.orc-btn:disabled{opacity:.6;cursor:wait}
+.orc-link{display:flex;gap:8px;margin:10px 0}
+.orc-link input{flex:1;font-size:13px}
+.orc-lista{width:100%;border-collapse:collapse;font-size:13px}
+.orc-lista th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#718096;padding:6px 8px;border-bottom:2px solid #e2e8f0}
+.orc-lista td{padding:9px 8px;border-bottom:1px solid #edf2f7;vertical-align:top}
+.orc-st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;background:#e2e8f0;color:#4a5568}
+.orc-st.verde{background:#dcfce7;color:#166534}.orc-st.azul{background:#dbeafe;color:#1e40af}.orc-st.laranja{background:#ffedd5;color:#9a3412}.orc-st.verm{background:#fee2e2;color:#991b1b}
+.orc-pass{font-size:12px;color:#718096;margin-top:3px}
+.orc-cards{display:flex;flex-direction:column;gap:16px}
+.orc-card{border:1px solid #d0d8e8;border-radius:12px;padding:18px 20px;display:grid;grid-template-columns:minmax(150px,1fr) minmax(190px,1.3fr) minmax(240px,1.8fr);gap:8px 28px;align-items:start;background:#fff}
+.orc-card .c-tit{font-size:16px;font-weight:700;color:#1d327b}
+.orc-card .c-tot{font-size:18px;font-weight:700;margin-top:8px}
+.orc-card .c-cli{font-size:14.5px;font-weight:600}
+.orc-card .orc-pass{font-size:13px;margin-top:6px;line-height:1.45}
+.orc-card .orc-st{font-size:13px;padding:4px 12px}
+.orc-zenlink{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:#1d327b;background:#eef3ff;border:1px solid #c3d3f5;border-radius:8px;padding:7px 12px;text-decoration:none;cursor:pointer}
+.orc-zenlink:hover{background:#dde8ff}
+.orc-acoes-col{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.orc-acoes-col .orc-btn{text-align:center;padding:10px 14px;font-size:13.5px}
+.orc-acoes-lin{display:flex;gap:10px}.orc-acoes-lin .orc-btn{flex:1}
+.orc-canc{background:none;border:none;color:#718096;font-family:Outfit;font-size:12px;text-decoration:underline;cursor:pointer;padding:4px;align-self:flex-end}
+#orcEditBar{position:fixed;top:0;left:0;right:0;z-index:2600;background:#1d327b;color:#fff;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#orcEditBar .ebtn{display:flex;gap:8px}
+.orc-canc:hover{color:#991b1b}
+.orc-filtros{display:grid;grid-template-columns:2fr 1.3fr 1.3fr;gap:10px;margin-bottom:6px}
+.orc-filtros input,.orc-filtros select{font-family:Outfit;font-size:14px;padding:10px 12px;border:1px solid #c3cfe2;border-radius:8px;width:100%}
+@media(max-width:760px){.orc-filtros{grid-template-columns:1fr}}
+@media(max-width:760px){.orc-card{grid-template-columns:1fr}}
+tbody tr.row-ajuste{background:#fff0f0 !important}
+tbody tr.row-ajuste .td-price-final{color:#e30613}
+.det-vazio{color:#a0aec0;text-align:center;padding:28px 0;font-size:14px}
+.btn-export{padding:9px 16px;border-radius:8px;border:1px solid #1d327b;background:#fff;color:#1d327b;font-family:Outfit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn-export:hover{background:#1d327b;color:#fff}
+#expOverlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:2600;padding:16px}
+#expOverlay.show{display:flex}
+#expOverlay .det-card{max-width:520px}
+.exp-corpo{padding:16px 20px 20px;font-family:Outfit}
+.exp-row{margin-bottom:12px}
+.exp-row label.t{display:block;font-size:12px;font-weight:500;color:#4a5568;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.exp-row select{width:100%;padding:8px 12px;border:1px solid #c3cfe2;border-radius:6px;font-family:Outfit;font-size:13px;background:#fff}
+.exp-checks{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#1a202c}
+.exp-checks label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.exp-cont{font-size:13px;color:#1d327b;font-weight:600;margin:6px 0 14px}
+.exp-msg{font-size:12px;color:#991b1b;min-height:16px;margin-bottom:8px}
+.exp-acoes{display:flex;gap:8px;justify-content:flex-end}
+.exp-acoes button{padding:9px 18px;border-radius:8px;font-family:Outfit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #c3cfe2;background:#fff;color:#4a5568}
+.exp-acoes button.p{background:#1d327b;border-color:#1d327b;color:#fff}
+.exp-acoes button:disabled{opacity:.6;cursor:default}
+#offBar,#verBar{padding:8px 16px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#offBar.off{background:#fff4e5;color:#7c2d12;border-bottom:1px solid #fdba74}
+#offBar.ok{background:#e8f1ff;color:#1d327b;border-bottom:1px solid #b6d0f7}
+#verBar{background:#1d327b;color:#fff}
+#prelimView{position:fixed;top:0;left:0;right:0;bottom:0;background:#f0f4f8;z-index:3000;display:none;flex-direction:column}
+.pl-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#1d327b;color:#fff;font-size:13px}
+#prelimFrame{flex:1;width:100%;border:0;background:#fff}
+.rp-item{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #d0d8e8;border-radius:12px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.rp-inf{min-width:0}
+#repBar{background:#e8f1ff;color:#1d327b;border-bottom:1px solid #b6d0f7;padding:8px 16px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.pn-per{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.pn-per button{padding:8px 14px;min-height:40px;border-radius:8px;border:1px solid #c3cfe2;background:#fff;color:#4a5568;font-family:Outfit;font-size:13.5px;cursor:pointer}
+.pn-per button.on{background:#1d327b;border-color:#1d327b;color:#fff}
+.pn-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.pn-k{border:1px solid #d0d8e8;border-radius:10px;padding:12px;background:#fff}
+.pn-k span{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:#718096}
+.pn-k b{display:block;font-size:20px;color:#1d327b;margin-top:2px}
+.pn-k small{color:#718096;font-size:12px}
+.pn-rep{border:1px solid #d0d8e8;border-radius:10px;padding:12px 14px;margin-bottom:8px;background:#fff}
+.pn-rh{display:flex;justify-content:space-between;gap:10px;font-weight:600;color:#1d327b;margin-bottom:8px;flex-wrap:wrap}
+.pn-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.pn-m span{display:block;font-size:11px;color:#718096;text-transform:uppercase}.pn-m b{font-size:14.5px}
+.pn-pr{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #edf2f7;font-size:13.5px}
+.pn-neg{color:#b45309}.pn-pos{color:#166534}
+@media(max-width:820px){.rp-item{flex-direction:column;align-items:stretch}.rp-item .orc-btn{width:100%;text-align:center;padding:13px}.pn-k b{font-size:18px}}
+/* === RESPONSIVO: tablet e celular === */
+#barToggle{display:none}
+.det-fechar-mob{display:none}
+@media(max-width:1100px){
+  .header{padding:14px 16px}.content{padding:14px 16px;padding-bottom:110px}
+  body.t1 table th:nth-child(6),body.t1 table th:nth-child(7),body.t1 table th:nth-child(8),body.t1 td.td-pct,body.t1 td.td-ncm{display:none}
+}
+@media(max-width:820px){
+  body{-webkit-text-size-adjust:100%}
+  .header{padding:10px 14px 14px}
+  .nav-top{position:static!important;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .nav-top .nav-btn{padding:8px 12px;font-size:12.5px;min-height:42px;flex:1 1 auto;justify-content:center}
+  .logo-row{margin-bottom:12px}.logo-row h1{font-size:19px}.logo-row p{font-size:11.5px}
+  .filters-row{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:start}
+  .filters-row>div:nth-child(1){order:1}.filters-row>div:nth-child(4){order:2}
+  .filters-row>div:nth-child(2){order:3;grid-column:1/-1}.filters-row>div:nth-child(3){order:4;grid-column:1/-1}.filters-row>div:nth-child(5){order:5;grid-column:1/-1}
+  .btn-group{flex-wrap:wrap}
+  .fb{padding:7px 14px;min-height:40px;font-size:14px}
+  .state-select{height:40px;width:92px;font-size:15px}
+  .comissao-box{margin-left:0;width:100%}
+  .content{padding:12px 12px;padding-bottom:170px}
+  .search-row{gap:8px}
+  .search-input{flex:1 1 100%;min-height:46px;font-size:16px}
+  .cat-select{min-width:0;flex:1 1 100%;min-height:46px;font-size:15px}
+  .chip{min-height:42px;flex:1 1 auto}
+  #testBanner{padding:5px 12px;gap:8px;flex-wrap:nowrap;font-size:12px}
+  #testBanner>span:not(#userInfo){display:none}
+  #testBanner strong{white-space:nowrap;font-size:11px}
+  #userInfo{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #testBanner a{white-space:nowrap;padding:6px 4px}
+  /* tabela vira cartoes */
+  .tbl-wrap{overflow:visible;border:none;border-radius:0}
+  .tbl-wrap table,.tbl-wrap tbody{display:block;width:100%}
+  .tbl-wrap thead{display:none}
+  .tbl-wrap tbody tr{display:grid;grid-template-columns:auto auto 1fr;grid-template-areas:"sel sel sel" "name name name" "code porte base" "price price qty" "disp disp disp";gap:6px 10px;padding:12px;margin-bottom:10px;background:#fff!important;border:1px solid #d0d8e8;border-radius:12px}
+  .tbl-wrap tbody tr.row-sel{background:#e8f0fe!important}
+  .tbl-wrap td{display:none;padding:0;border:0}
+  .tbl-wrap td.td-name{display:block;grid-area:name;white-space:normal;max-width:none;font-weight:600;font-size:15px;line-height:1.4}
+  .tbl-wrap td.td-code{display:block;grid-area:code;align-self:center}
+  .tbl-wrap td:has(.size-badge){display:block;grid-area:porte;align-self:center}
+  .tbl-wrap td.td-price-base{display:block;grid-area:base;text-align:right;align-self:center;font-size:11.5px}
+  .tbl-wrap td.td-price-base::before{content:'tabela '}
+  .tbl-wrap td.td-price-final{display:block;grid-area:price;text-align:left;font-size:21px;align-self:center}
+  .tbl-wrap td:has(.qtd-input){display:block;grid-area:qty;justify-self:end}
+  .tbl-wrap td.disp-cell{display:block;grid-area:disp;text-align:left;padding-top:8px;border-top:1px dashed #e2e8f0}
+  .tbl-wrap td:has(.btn-sel){display:block;grid-area:sel}
+  .qtd-input{width:104px!important;height:46px;font-size:20px!important;text-align:center;border-radius:8px}
+  .info-i{display:inline-block;padding:4px 8px;margin:-4px 2px -4px -8px}
+  /* barra inferior compacta: resumo + botoes; avisos recolhidos */
+  #barProposta{flex-direction:column;align-items:stretch;gap:6px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto}
+  .barEsq{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+  #barContador{grid-column:1;font-size:13px}#barContador strong{font-size:16px}
+  #barTotal{grid-column:2;margin:0;font-size:13px}#barTotal strong{font-size:17px}
+  #barPag{grid-column:1/-1;margin:0;display:flex;align-items:center;gap:8px}
+  #barPag select{min-height:36px;font-size:14px;flex:1;max-width:220px}
+  #barClasse,#barAlertas{grid-column:1/-1;margin:0;display:none}
+  #barProposta.open #barClasse{display:block}
+  #barProposta.open #barAlertas{display:flex}
+  #barToggle{grid-column:1/-1;display:none;background:rgba(255,255,255,.14);color:#fff;border:none;border-radius:8px;padding:8px 10px;font-family:Outfit;font-size:13px;text-align:left}
+  #barToggle.tem{display:block}
+  #barProposta>div:last-child{display:flex;gap:8px}
+  #barProposta>div:last-child button{flex:1;min-height:46px;margin:0;font-size:14px;padding:8px 10px}
+  #btnLimpar{flex:0 0 auto!important}
+  /* janelas viram folhas de tela cheia */
+  #orcOverlay,#detOverlay,#regrasOverlay,#expOverlay{padding:0;align-items:flex-end}
+  .det-card,#orcOverlay .det-card,#orcOverlay.larga .det-card{max-width:100%;max-height:calc(100% - 16px);border-radius:16px 16px 0 0;overscroll-behavior:contain}
+  .det-head{padding:12px 8px 12px 16px;z-index:5}
+  .det-x{font-size:34px;min-width:52px;min-height:52px;padding:0 10px;color:#1d327b}
+  #detCorpo{padding:14px 16px 8px}
+  .det-imgs img{max-height:220px}
+  .det-fechar-mob{display:block;position:sticky;bottom:0;width:calc(100% - 32px);margin:8px 16px 14px;padding:14px;border:none;border-radius:10px;background:#1d327b;color:#fff;font-family:Outfit;font-size:15px;font-weight:600}
+  .orc-corpo{padding:6px 14px 20px}
+  .orc-grid{grid-template-columns:1fr}
+  .orc-acoes{flex-wrap:wrap}.orc-acoes .orc-btn{flex:1 1 140px;text-align:center}
+  .orc-corpo input,.orc-corpo textarea,.orc-filtros input,.orc-filtros select,.login-card .field input{font-size:16px}
+  .orc-lista thead{display:none}
+  .orc-lista,.orc-lista tbody{display:block;width:100%}
+  .orc-lista tr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 2px;border-bottom:1px solid #edf2f7}
+  .orc-lista td{display:block;border:0;padding:0}
+  .orc-lista tr.lin td:nth-child(1){flex:1 1 100%}
+  .orc-lista tr.lin td:nth-child(3)::before{content:'Qtd ';color:#718096}
+  .orc-lista tr.lin td:nth-child(4)::before{content:'Unit. ';color:#718096}
+  .orc-lista tr.lin td:nth-child(5){margin-left:auto;font-weight:700}
+  .orc-lista tr:not(.lin) td:first-child{flex:1;text-align:right}
+  .login-card{padding:24px 18px}
+}
+</style>
+</head>
+<body class="locked">
+<div id="testBanner">
+  <strong>TABELA JAN/2027</strong>
+  <span>Valores futuros, ainda NÃO vigentes · não use para fechar pedidos antes da vigência · uso registrado</span>
+  <span class="sp"></span>
+  <span id="userInfo"></span>
+  <a onclick="doLogout()">Sair</a>
+</div>
+
+<div id="loginOverlay">
+  <div class="login-card">
+    <div style="text-align:center"><img src="Estrela-Boxer.svg" width="40" height="40" alt=""></div>
+    <h1>Tabela de Preços Boxer</h1>
+    <div id="loginErr" class="err-msg"></div>
+
+    <div id="vEmail">
+      <p class="sub">Informe seu email e enviaremos um código de acesso. Sem senha.</p>
+      <div class="field"><label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="seu@email.com"></div>
+      <button class="btn-login" id="btnCodigo" onclick="pedirCodigo(false)">Enviar código</button>
+      <div class="links">Ainda não tem acesso? <a onclick="irPara('vSolicitar')">Solicitar acesso</a></div>
+    </div>
+
+    <div id="vCodigo" style="display:none">
+      <p class="sub">Digite o código de 6 dígitos enviado para <strong id="codigoPara"></strong></p>
+      <div class="field"><label for="loginCodigo">Código</label><input id="loginCodigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="000000" style="text-align:center;font-size:22px;letter-spacing:6px"></div>
+      <button class="btn-login" id="btnEntrar" onclick="confirmarCodigo()">Entrar</button>
+      <div class="links"><button class="link-btn" id="btnReenviar" onclick="pedirCodigo(true)" disabled>Reenviar código</button> · <a onclick="irPara('vEmail')">Usar outro email</a></div>
+      <div class="links" style="margin-top:8px">Não recebeu e não tem acesso? <a onclick="irPara('vSolicitar')">Solicitar acesso</a></div>
+    </div>
+
+    <div id="vSolicitar" style="display:none">
+      <p class="sub">Preencha para pedir acesso. A equipe Boxer vai analisar e avisar por email.</p>
+      <div class="field"><label for="sNome">Nome</label><input id="sNome" type="text" maxlength="120" autocomplete="name"></div>
+      <div class="field"><label for="sEmail">Email</label><input id="sEmail" type="email" maxlength="200" autocomplete="email"></div>
+      <div class="field"><label for="sTel">Telefone / WhatsApp</label><input id="sTel" type="tel" maxlength="15" autocomplete="tel" placeholder="(11) 99999-9999" oninput="maskTel(this)"></div>
+      <div class="field"><label for="sEmpresa">Empresa</label><input id="sEmpresa" type="text" maxlength="160" autocomplete="organization"></div>
+      <div class="field"><label for="sMensagem">Por que precisa de acesso? (opcional)</label><textarea id="sMensagem" rows="3" maxlength="600"></textarea></div>
+      <input id="sWebsite" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true">
+      <button class="btn-login" id="btnSolicitar" onclick="enviarSolicitacao()">Enviar solicitação</button>
+      <div class="links"><a onclick="irPara('vEmail')">Voltar</a></div>
+    </div>
+
+    <div id="vSolicitado" style="display:none">
+      <p class="sub" style="font-size:14px;color:#166534">Solicitação enviada! Você receberá um email assim que o acesso for liberado.</p>
+      <div class="links"><a onclick="irPara('vEmail')">Voltar ao início</a></div>
+    </div>
+
+    <div id="vNegado" style="display:none">
+      <p class="sub" style="color:#991b1b">Seu usuário ainda não tem acesso à tabela de preços.</p>
+      <button class="btn-login" onclick="doLogout()">Sair</button>
+      <div class="links"><a onclick="doLogout()">Solicitar acesso com outro email</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="expOverlay" onclick="if(event.target===this)fecharExportacao()">
+  <div class="det-card">
+    <div class="det-head"><div><h3>Exportar disponibilidade</h3><div class="cod">Excel com código, descrição e disponibilidade de cada item</div></div><button class="det-x" onclick="fecharExportacao()" aria-label="Fechar">&times;</button></div>
+    <div class="exp-corpo">
+      <div class="exp-row" id="expGrupoWrap"><label class="t" for="expGrupo">Grupo</label><select id="expGrupo" onchange="refreshExpCats();contarExport()"></select></div>
+      <div class="exp-row"><label class="t" for="expCat">Categoria</label><select id="expCat" onchange="contarExport()"></select></div>
+      <div class="exp-row"><label class="t" for="expPorte">Porte</label><select id="expPorte" onchange="contarExport()"></select></div>
+      <div class="exp-row"><label class="t">Incluir na lista</label>
+        <div class="exp-checks">
+          <label><input type="checkbox" id="expOk" checked> Disponível</label>
+          <label><input type="checkbox" id="expPrev" checked> Previsão</label>
+          <label><input type="checkbox" id="expSemPrev" checked> Sem previsão</label>
+          <label><input type="checkbox" id="expSemInfo" checked> Sem informação</label>
+        </div></div>
+      <div class="exp-cont" id="expCont"></div>
+      <div class="exp-msg" id="expMsg"></div>
+      <div class="exp-acoes"><button onclick="fecharExportacao()">Cancelar</button><button class="p" id="btnExportar" onclick="gerarExportacao()">Gerar Excel</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="regrasOverlay" onclick="if(event.target===this)fecharRegras()">
+  <div class="det-card">
+    <div class="det-head"><div><h3 id="regrasTitulo">Regras</h3><div class="cod">Resumo da política para consulta</div></div><button class="det-x" onclick="fecharRegras()" aria-label="Fechar">&times;</button></div>
+    <div id="regrasUF"></div>
+    <div class="regras-corpo" id="regrasCorpo"></div>
+  </div>
+</div>
+
+<div id="orcOverlay" onclick="if(event.target===this)fecharOrc()">
+  <div class="det-card">
+    <div class="det-head"><div><h3 id="orcTitulo">Orçamento</h3><div class="cod" id="orcSub"></div></div><button class="det-x" onclick="fecharOrc()" aria-label="Fechar">&times;</button></div>
+    <div class="orc-corpo" id="orcCorpo"></div>
+  </div>
+</div>
+
+<div id="detOverlay" onclick="if(event.target===this)fecharDetalhes()">
+  <div class="det-card">
+    <div class="det-head"><div><h3 id="detTitulo"></h3><div class="cod" id="detCodigo"></div></div><button class="det-x" onclick="fecharDetalhes()" aria-label="Fechar">&times;</button></div>
+    <div id="detCorpo"></div>
+    <button class="det-fechar-mob" onclick="fecharDetalhes()">Fechar</button>
+  </div>
+</div>
+
+<div class="header" style="position:relative;"><div class="header-inner">
+<div class="nav-top"><button id="repBtn" class="nav-btn sec" style="display:none" onclick="abrirRepetir()" title="Carrega na tabela os itens do último orçamento de um cliente">↻ Repetir pedido</button><button id="painelBtn" class="nav-btn sec" style="display:none" onclick="abrirPainel()" title="Visão da gestão: funil, desempenho e ajustes de preço">📊 Painel</button><button id="orcBtn" class="nav-btn sec" style="display:none" onclick="abrirMeusOrc()" title="Orçamentos enviados aos clientes">📄 Meus orçamentos</button><button id="regrasBtn" class="nav-btn sec" onclick="abrirRegras()" title="Regras da política para consulta rápida">📋 Regras</button><a id="diaBtn" href="proposta-diamante.html" class="nav-btn sec" style="display:none" title="Proposta Laser BPartner Diamante: preços por região e propostas para revendas">💎 Proposta Diamante</a><a id="navBtn" href="#" class="nav-btn"></a></div>
+<div class="logo-row">
+<img src="Estrela-Boxer.svg" width="40" height="40" style="display:block">
+<div><h1 id="pageTitle">Tabela de Preços Boxer</h1><p id="pageSubtitle">Carregando...</p></div></div>
+<div class="filters-row">
+<div><label class="filter-label">Estado</label><select id="selState" class="state-select"></select></div>
+<div><label class="filter-label" id="segLabel">Segmento</label><div id="segBtns" class="btn-group"></div></div>
+<div id="catGrupoWrap" style="display:none"><label class="filter-label">Categoria</label><div id="catGrupoBtns" class="btn-group"></div></div>
+<div><label class="filter-label">Classe</label><div id="clsBtns" class="btn-group"></div></div>
+<div class="comissao-box" id="comissaoBox"><label class="filter-label">Comissionamento</label><div class="comissao-text" id="comissaoText"></div></div>
+</div></div></div>
+<div class="content">
+<div class="search-row"><input id="searchInput" class="search-input" placeholder="Buscar por nome ou código..."/><select id="selCat" class="cat-select"></select><button class="chip" id="chipOk" onclick="alternarFiltroDisp('ok')" title="Itens disponíveis para 1 unidade">✓ Só disponíveis</button><button class="chip" id="chipPrev" onclick="alternarFiltroDisp('prev')" title="Itens sem estoque, com previsão de chegada">Com previsão</button><button class="chip" id="chipMud" style="display:none" onclick="alternarFiltroMud()" title="Itens novos ou com preço base alterado nos últimos 7 dias"></button><span class="aviso-mult" id="avisoMult" style="display:none"></span><button class="btn-export" onclick="abrirExportacao()" title="Baixar a lista de itens com a disponibilidade de cada um">⬇ Exportar disponibilidade</button></div>
+<div id="tableArea"><div class="loading">Carregando tabela de preços...</div></div>
+<div class="footer"><p>Configuração: <strong id="footState"></strong> · <strong id="footSeg"></strong> · Classe <strong id="footCls"></strong></p></div>
+</div>
+
+<div id="barProposta">
+  <div class="barEsq"><span id="barContador"></span><span id="barTotal"></span><span id="barPag">Pagamento: <select id="selPag" onchange="mudarPagamento(this.value)"><option value="1">Boleto 1x</option><option value="2">Boleto 2x</option><option value="3">Boleto 3x</option><option value="4">Boleto 4x</option><option value="v">À vista (PIX)</option></select></span><span id="barClasse"></span><button id="barToggle" type="button" onclick="document.getElementById('barProposta').classList.toggle('open')"></button><div id="barAlertas"></div></div>
+  <div>
+    <button id="btnLimpar" onclick="limparSelecao()">Limpar</button>
+    <button id="btnOrc" style="display:none" onclick="abrirOrcamento()">📄 Gerar orçamento</button>
+    <button id="btnGerar" onclick="gerarProposta()">Gerar Proposta →</button>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://bmepxcnrsofofoswubuu.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJtZXB4Y25yc29mb2Zvc3d1YnV1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3MTczNzMsImV4cCI6MjA5NTI5MzM3M30.S55ouFczRYlUYNFf5PotYKXBPT5idypTSmbzR-x2Pk0';
+
+const params = new URLSearchParams(window.location.search);
+const TID = (parseInt(params.get('t')) === 1) ? 1 : 2;
+const IS_AUTO = TID === 2;
+const IS_TEST = TID === 3;
+const REGRAS_TID = (TID === 1) ? 4 : TID; // regras da nova politica (a tabela atual segue lendo as dela)
+let PMAI = {};
+const MULT_TID = (TID === 1) ? 4 : (TID === 2 ? 5 : TID); // 2027: Revendas usa os multiplicadores das regras novas (tabela 4)
+// ICMS 18% em SP -> 4% fora de SP: fator proprio (estados.mult_icms18, 0,75). DESLIGADO ate validar o preco de referencia e aplicar a migration.
+const ICMS18_ATIVO = false;
+function fatorUF(st, p) {
+    const base = parseFloat(st.mult_4_icms);
+    if (!ICMS18_ATIVO || !p || st.uf === 'SP') return base;
+    const f = parseFloat(st.mult_icms18);
+    return (parseFloat(p.icms) >= 17 && f > 0) ? f : base;
+}
+
+const SZ = {Pequenas:'PEQ',Médias:'MED',Grandes:'GRD','Maquinário':'MAQ'};
+const SZC = {Pequenas:'sz-peq',Médias:'sz-med',Grandes:'sz-grd','Maquinário':'sz-maq'};
+
+let CLASSES_SEG = {};
+let CLASSES_GRP = {};
+let PBY={}, P=[], ST=[], M={}, CM={}, SEG=[], CLS=[], CATS=[], GRUPOS=[], catGroupById={}, catGroupByName={}, ESTOQUE={};
+let cState='SP', cSeg='', cCls=0, cCat='TODAS', cCatGrupo='', cSearch='';
+const ORDEM_GRUPO = {'Robô':0,'Laser':1,'Máquinas':2,'Outros':3};
+
+const selecionados = new Map();
+
+// === TESTE: login por codigo de email, log de uso e disponibilidade (estoque/previsão calculados no servidor do Hub) ===
+const HUB_API = 'https://hub.boxersoldas.com.br';
+const sbc = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+let USER = null, TOKEN = null, DADOS_CARREGADOS = false;
+let QTD = {}, DISP = {}, FUP_EM = null, TABELA_ATUALIZADA_EM = null;
+let EMAIL_LOGIN = '', _cooldownTimer = null;
+
+function $(id){ return document.getElementById(id); }
+// botao da Proposta Diamante: so aparece para quem tem acesso ao modulo (equipe interna/admin ou cadastrado em diamante_acessos)
+async function verificarDiamante() {
+    try { const r = await sbc.rpc('diamante_escopo'); if (r.data && r.data.permitido) { const b = $('diaBtn'); if (b) b.style.display = 'inline-flex'; } } catch (e) {}
+}
+
+// --- telas de acesso: email -> codigo | solicitar -> enviado | negado ---
+function mostrarVista(v) {
+    document.body.classList.add('locked');
+    $('loginOverlay').classList.add('show');
+    ['vEmail', 'vCodigo', 'vSolicitar', 'vSolicitado', 'vNegado'].forEach(id => { $(id).style.display = (id === v) ? '' : 'none'; });
+}
+function msgLogin(texto, tipo) {
+    const e = $('loginErr');
+    if (!texto) { e.className = 'err-msg'; e.textContent = ''; return; }
+    e.textContent = texto;
+    e.className = 'err-msg show' + (tipo === 'ok' ? ' ok' : '');
+}
+function showLogin(msg) { DADOS_CARREGADOS = false; mostrarVista('vEmail'); msgLogin(msg); }
+function showDenied(msg) { mostrarVista('vNegado'); msgLogin(''); const p = document.querySelector('#vNegado p.sub'); if (p) p.textContent = msg || 'Seu usuário ainda não tem acesso à tabela de preços.'; }
+function irPara(v) { msgLogin(''); mostrarVista(v); }
+
+async function chamarAcesso(payload) {
+    const r = await fetch(HUB_API + '/api/disponibilidade?target=acesso', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ('erro ' + r.status));
+    return j;
+}
+
+function iniciarCooldown() {
+    const btn = $('btnReenviar');
+    let s = 30;
+    clearInterval(_cooldownTimer);
+    btn.disabled = true; btn.textContent = 'Reenviar código (' + s + 's)';
+    _cooldownTimer = setInterval(() => {
+        s--;
+        if (s <= 0) { clearInterval(_cooldownTimer); btn.disabled = false; btn.textContent = 'Reenviar código'; }
+        else btn.textContent = 'Reenviar código (' + s + 's)';
+    }, 1000);
+}
+
+async function pedirCodigo(reenviar) {
+    const email = (reenviar ? EMAIL_LOGIN : $('loginEmail').value).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msgLogin('Informe um email válido.'); return; }
+    const btn = $('btnCodigo');
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    try {
+        const r = await chamarAcesso({ acao: 'codigo', email, aberto: true });
+        const st = r.status || 'enviado';
+        if (st !== 'enviado') {
+            const msgs = {
+                nao_cadastrado: 'Este email ainda não tem acesso. Preencha abaixo para solicitar.',
+                pendente: 'Sua solicitação de acesso já está em análise. Você receberá um email quando for liberada.',
+                expirado: 'O prazo do seu acesso terminou. Solicite a renovação abaixo.',
+                revogado: 'O acesso deste email foi encerrado. Se precisar dele de novo, solicite abaixo.',
+                limite: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+                erro: 'Não foi possível enviar o código agora. Tente novamente em instantes.'
+            };
+            if (st === 'nao_cadastrado' || st === 'expirado' || st === 'revogado') {
+                $('sEmail').value = email;
+                mostrarVista('vSolicitar');
+                msgLogin(msgs[st]);
+            } else {
+                mostrarVista('vEmail');
+                msgLogin(msgs[st] || msgs.erro, st === 'pendente' ? 'ok' : undefined);
+            }
+            return;
+        }
+        EMAIL_LOGIN = email;
+        $('codigoPara').textContent = email;
+        $('loginCodigo').value = '';
+        mostrarVista('vCodigo');
+        msgLogin('Código enviado! Pode levar alguns instantes — confira também a caixa de spam.', 'ok');
+        iniciarCooldown();
+        $('loginCodigo').focus();
+    } catch (e) {
+        msgLogin('Não foi possível enviar o código agora. Tente novamente em instantes.');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Enviar código';
+    }
+}
+
+async function confirmarCodigo() {
+    const token = $('loginCodigo').value.replace(/\D/g, '');
+    if (token.length < 6) { msgLogin('Digite o código recebido por email.'); return; }
+    const btn = $('btnEntrar');
+    btn.disabled = true; btn.textContent = 'Entrando...';
+    try {
+        let r = await sbc.auth.verifyOtp({ email: EMAIL_LOGIN, token, type: 'email' });
+        if (r.error) r = await sbc.auth.verifyOtp({ email: EMAIL_LOGIN, token, type: 'magiclink' });
+        if (r.error || !r.data.session) { msgLogin('Código inválido ou expirado. Peça um novo código.'); return; }
+        msgLogin('');
+        await onSession(r.data.session, true);
+    } catch (e) {
+        msgLogin('Erro de conexão. Tente novamente.');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Entrar';
+    }
+}
+
+async function enviarSolicitacao() {
+    const nome = $('sNome').value.trim(), email = $('sEmail').value.trim().toLowerCase();
+    if (nome.length < 2) { msgLogin('Informe seu nome.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msgLogin('Informe um email válido.'); return; }
+    const tel = ($('sTel').value || '').replace(/\D/g, '');
+    if (!telValido(tel)) { msgLogin('Telefone inválido. Use DDD + número, por exemplo (19) 99999-9999.'); return; }
+    const btn = $('btnSolicitar');
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    try {
+        const r = await chamarAcesso({ acao: 'solicitar', nome, email, telefone: tel, empresa: $('sEmpresa').value, mensagem: $('sMensagem').value, website: $('sWebsite').value });
+        const st = r.status;
+        if (st === 'ja_liberado') { $('loginEmail').value = email; mostrarVista('vEmail'); msgLogin('Este email já tem acesso. Clique em "Enviar código" para entrar.', 'ok'); return; }
+        if (st === 'pendente') { mostrarVista('vEmail'); msgLogin('Sua solicitação já está em análise. Você receberá um email quando for liberada.', 'ok'); return; }
+        if (st === 'limite' || st === 'erro') { msgLogin(st === 'limite' ? 'Muitas solicitações para este email. Tente novamente amanhã.' : 'Não foi possível enviar a solicitação agora. Tente novamente.'); return; }
+        msgLogin('');
+        mostrarVista('vSolicitado');
+    } catch (e) {
+        msgLogin('Não foi possível enviar a solicitação agora. Tente novamente.');
+    } finally {
+        btn.disabled = false; btn.textContent = 'Enviar solicitação';
+    }
+}
+
+async function doLogout() {
+    if (!document.body.classList.contains('locked') && !confirm('Sair deste aparelho? Para entrar de novo você vai precisar pedir um novo código por e-mail.')) return;
+    const fila = (await rascunhosLer()).filter(r => r.estado !== 'enviado').length;
+    if (fila && !confirm('Há ' + fila + ' orçamento(s) guardado(s) neste aparelho aguardando envio. Se sair agora, eles serão apagados. Sair mesmo assim?')) return;
+    logUso('logout');
+    await new Promise(r => setTimeout(r, 150));
+    USER = null; TOKEN = null; QTD = {};
+    await sbc.auth.signOut({ scope: 'local' });
+    await kvLimparTudo();
+    location.reload();
+}
+
+async function onSession(session, novoLogin) {
+    USER = session.user; TOKEN = session.access_token;
+    let acesso = null;
+    try {
+        const { data, error } = await sbc.rpc('tabela_acesso_2027');
+        if (error) throw error;
+        acesso = data;
+        if (acesso && acesso.permitido) kvSet('acesso2027', { user: { id: USER.id, email: USER.email }, acesso, ts: Date.now() });
+    } catch (e) {
+        console.error('Falha ao checar acesso', e);
+        const ac = await acessoOffline();
+        if (ac && ac.user.id === USER.id) { acesso = ac.acesso; window.OFFLINE_SESSAO = true; }
+        else { showLogin('Não foi possível validar seu acesso. Tente novamente.'); return; }
+    }
+    if (!acesso || !acesso.permitido) {
+        kvDel('acesso2027');
+        const motivo = acesso && acesso.motivo;
+        if (motivo === 'sem_codigo' || motivo === 'sessao_expirada' || motivo === 'sem_login') {
+            await sbc.auth.signOut({ scope: 'local' });
+            USER = null; TOKEN = null;
+            showLogin(motivo === 'sessao_expirada' ? 'Sua sessão expirou. Peça um novo código para entrar.' : 'Entre com o código enviado ao seu email.');
+            return;
+        }
+        logUso('acesso_negado');
+        showDenied();
+        return;
+    }
+    window.ACESSO_NOME = acesso.nome || ''; window.ACESSO_TEL = acesso.telefone || ''; window.ACESSO_ORIGEM = acesso.origem || '';
+    window.ACESSO_ROLE = acesso.role || '';
+    window.PODE_ORCAR = acesso.pode_orcar === true;
+    if (TID === 1 && ['admin', 'gestor', 'manager'].includes(String(acesso.role || '').toLowerCase())) { const pb = $('painelBtn'); if (pb) pb.style.display = ''; }
+    $('loginOverlay').classList.remove('show');
+    document.body.classList.remove('locked');
+    const ate = acesso.sessao_expira_em ? new Date(acesso.sessao_expira_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+    $('userInfo').textContent = (acesso.nome || USER.email) + ' · ' + USER.email + (ate ? ' · conectado até ' + ate : '');
+    logUso(novoLogin ? 'login' : 'acesso', { origem: acesso.origem, role: acesso.role, tabela: TID, via: 'codigo' });
+    if (!DADOS_CARREGADOS) { DADOS_CARREGADOS = true; await load(); }
+    atualizarBarras();
+    if (!window.OFFLINE_SESSAO) sincronizarRascunhos();
+    if (IS_AUTO) verificarDiamante();
+}
+
+async function initAuth() {
+    sbc.auth.onAuthStateChange((ev, s) => {
+        if (s) TOKEN = s.access_token;
+        if (ev === 'SIGNED_OUT' && DADOS_CARREGADOS) location.reload();
+    });
+    let session = null, semRede = !navigator.onLine;
+    if (!semRede) {
+        try {
+            const res = await Promise.race([sbc.auth.getSession(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))]);
+            session = res.data.session;
+            if (!session && res.error) semRede = true;
+        } catch (e) { semRede = true; }
+    }
+    if (session) { await onSession(session, false); return; }
+    const ac = semRede ? await acessoOffline() : null;
+    if (ac) await entrarOffline(ac);
+    else showLogin(semRede ? 'Sem sinal: é preciso entrar com internet pelo menos uma vez a cada 7 dias.' : undefined);
+}
+
+// --- log de uso (fire-and-forget; nunca trava a tela) ---
+function logUso(evento, detalhe) {
+    if (!USER || !TOKEN) return;
+    try {
+        fetch(SUPABASE_URL + '/rest/v1/tabela_acessos_log', {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'apikey': SUPABASE_ANON, 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ user_id: USER.id, email: USER.email, evento, detalhe: Object.assign({ pagina: '2027' }, detalhe || {}) })
+        }).catch(() => {});
+    } catch (e) { /* log não pode quebrar a tela */ }
+}
+
+let _filtroTimer = null, _filtroUltimo = '';
+function agendarLogFiltro() {
+    if (!DADOS_CARREGADOS) return;
+    clearTimeout(_filtroTimer);
+    _filtroTimer = setTimeout(() => {
+        const d = { tabela: TID, uf: cState, segmento: cSeg, classe: cCls, grupo: cCatGrupo, categoria: cCat, busca: (cSearch || '').trim() };
+        if (TID === 2 && !d.grupo && !d.busca) return;
+        const s = JSON.stringify(d);
+        if (s === _filtroUltimo) return;
+        _filtroUltimo = s;
+        logUso('consulta', d);
+    }, 2000);
+}
+
+// --- disponibilidade: o navegador manda "codigo:qtd" e recebe só o veredito (nunca o saldo) ---
+let _dispPend = new Set(), _dispTimer = null;
+function dispKey(codigo, qtd) { return codigo + '|' + qtd; }
+
+function pedirDisp(codigo, qtd) {
+    const k = dispKey(codigo, qtd);
+    if (DISP[k] && DISP[k].tipo !== 'erro') return;
+    DISP[k] = { tipo: 'carregando' };
+    _dispPend.add(k);
+    clearTimeout(_dispTimer);
+    _dispTimer = setTimeout(flushDisp, 300);
+}
+
+async function flushDisp() {
+    const keys = [..._dispPend];
+    _dispPend.clear();
+    if (!keys.length) return;
+    if (!DISP_SALVO) DISP_SALVO = (await kvGet('disp')) || {};
+    try {
+        const itens = keys.map(k => k.replace('|', ':')).join(',');
+        const r = await fetch(HUB_API + '/api/disponibilidade?target=tabela&itens=' + encodeURIComponent(itens), { headers: { 'Authorization': 'Bearer ' + TOKEN } });
+        if (!r.ok) throw new Error('Hub respondeu ' + r.status);
+        const j = await r.json();
+        keys.forEach(k => {
+            DISP[k] = Object.assign({}, (j.resultados && j.resultados[k]) || { tipo: 'sem_info' }, { em: j.consultado_em, t: Date.now() });
+            dispPersistir(k, DISP[k]);
+            if (j.fup_em) FUP_EM = j.fup_em;
+            const [codigo, qtd] = k.split('|');
+            logUso('consulta_disponibilidade', { tabela: TID, codigo, qtd: Number(qtd), resultado: DISP[k].tipo, previsao: DISP[k].iso || null });
+        });
+    } catch (e) {
+        console.error('Falha ao consultar disponibilidade', e);
+        keys.forEach(k => { const c = dispOffline(k); DISP[k] = c ? Object.assign({}, c, { t: Date.now(), offline: true }) : (navigator.onLine ? { tipo: 'erro' } : { tipo: 'sem_info', t: Date.now() }); });
+    }
+    atualizarTodasDisponibilidades();
+}
+
+function fmtData(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+    if (m) return m[3] + '/' + m[2] + '/' + m[1];
+    const d = new Date(iso);
+    return isNaN(d) ? String(iso) : d.toLocaleDateString('pt-BR');
+}
+
+function fmtHora(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).replace(',', '');
+}
+
+function dispHtml(codigo) {
+    const q = QTD[codigo];
+    if (!q || q <= 0) return '';
+    const k = dispKey(codigo, q);
+    let r = DISP[k];
+    if (r && r.t && Date.now() - r.t > 10 * 60 * 1000) { delete DISP[k]; r = null; }
+    if (!r) { pedirDisp(codigo, q); return '<span class="disp muted">Consultando…</span>'; }
+    let h;
+    switch (r.tipo) {
+        case 'ok': h = '<span class="disp ok">✓ Disponível</span>'; break;
+        case 'prev': h = '<span class="disp prev">Previsão: ' + fmtData(r.iso) + '</span>'; break;
+        case 'sem_prev': h = '<span class="disp no">Sem previsão</span>'; break;
+        case 'sem_info': h = '<span class="disp muted">Sem informação</span>'; break;
+        case 'erro': return '<span class="disp muted">Indisponível no momento</span>';
+        default: return '<span class="disp muted">Consultando…</span>';
+    }
+    if (r.em) {
+        const dica = 'Estoque sincronizado com o ZEN a cada hora' + (FUP_EM ? '; previsão de chegada (FUP): ' + String(FUP_EM).replace(/[<>"&]/g, '') : '') + '. Os valores podem mudar depois desta consulta.';
+        h += '<div class="disp-hora" title="' + dica + '">Atualizado em ' + fmtHora(r.em) + '</div>';
+    }
+    return h;
+}
+
+function atualizarTodasDisponibilidades() {
+    document.querySelectorAll('.disp-cell').forEach(c => { c.innerHTML = dispHtml(c.dataset.codigo); });
+}
+
+// --- tabela viva: se um admin mexer em produto/preco, a tela recarrega sozinha (so quando muda) ---
+async function checarAtualizacaoTabela() {
+    if (!DADOS_CARREGADOS || document.hidden || !TABELA_ATUALIZADA_EM) return;
+    try {
+        // acesso revogado/expirado enquanto a tela estava aberta: volta pro login
+        const { data: ac } = await sbc.rpc('tabela_acesso_2027');
+        if (ac && !ac.permitido) { location.reload(); return; }
+        const r = await sbFetch('/tabelas?id=in.(' + TID + ',' + MULT_TID + ')&select=id,atualizado_em');
+        const novo = r.slice().sort((x, y) => x.id - y.id).map(x => x.atualizado_em).join('|');
+        if (novo && novo !== TABELA_ATUALIZADA_EM) {
+            await carregarDados(true);
+            [...selecionados.keys()].forEach(c => { if (!P.some(p => p.codigo === c)) selecionados.delete(c); });
+            updateBar();
+        }
+    } catch (e) { /* tenta de novo no proximo ciclo */ }
+}
+setInterval(checarAtualizacaoTabela, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checarAtualizacaoTabela(); });
+
+const _qtdTimers = {};
+function aoDigitarQtd(input) {
+    const codigo = input.dataset.codigo;
+    let v = parseInt(input.value, 10);
+    if (v < 0) { v = 0; input.value = 0; }
+    QTD[codigo] = v > 0 ? v : 0;
+    updateBar();
+    if (selecionados.has(codigo)) selecionados.get(codigo).quantidade = QTD[codigo] > 0 ? QTD[codigo] : 1;
+    const cel = input.closest('tr').querySelector('.disp-cell');
+    clearTimeout(_qtdTimers[codigo]);
+    if (!cel) return;
+    if (!(QTD[codigo] > 0)) { cel.innerHTML = ''; return; }
+    const r = DISP[dispKey(codigo, QTD[codigo])];
+    if (r && r.tipo !== 'erro' && r.tipo !== 'carregando') { cel.innerHTML = dispHtml(codigo); return; }
+    cel.innerHTML = '<span class="disp muted">Consultando…</span>';
+    _qtdTimers[codigo] = setTimeout(() => pedirDisp(codigo, QTD[codigo]), 600);
+}
+
+// --- detalhes do produto (foto, descricao, caracteristicas) ao clicar na linha ---
+function escDet(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function urlImagemSegura(u) { return /^https:\/\//i.test(String(u || '')) ? escDet(u) : ''; }
+const _detCache = {};
+
+async function abrirDetalhes(codigo, nome) {
+    if (!codigo) return;
+    $('detTitulo').textContent = nome || codigo;
+    $('detCodigo').textContent = 'Código ' + codigo;
+    $('detCorpo').innerHTML = '<div class="det-vazio">Carregando…</div>';
+    $('detOverlay').classList.add('show');
+    logUso('ver_detalhes', { tabela: TID, codigo });
+    try {
+        if (!_detCache[codigo]) {
+            const rows = await sbFetch('/produtos?codigo=eq.' + encodeURIComponent(codigo) + '&status=eq.ativo&select=tabela_id,descricao_completa,caracteristicas,imagem_url,imagem_secundaria_url,equipamentos_inclusos,acessorios_padrao,info_pdm');
+            const temConteudo = r => r.descricao_completa || r.imagem_url || r.info_pdm || (Array.isArray(r.caracteristicas) && r.caracteristicas.length);
+            _detCache[codigo] = rows.find(r => r.tabela_id === TID && temConteudo(r)) || rows.find(temConteudo) || null;
+        }
+        const d = _detCache[codigo];
+        if (!d) { $('detCorpo').innerHTML = '<div class="det-vazio">Este produto ainda não tem foto, descrição ou características cadastradas.</div>'; return; }
+        let h = '';
+        const imgs = [d.imagem_url, d.imagem_secundaria_url].map(urlImagemSegura).filter(Boolean);
+        if (imgs.length) h += '<div class="det-imgs">' + imgs.map(u => '<img src="' + u + '" alt="" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">').join('') + '</div>';
+        const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        const info = d.info_pdm || {};
+        // descricao identica ao nome do produto nao acrescenta nada
+        if (d.descricao_completa && norm(d.descricao_completa) !== norm(nome)) h += '<div class="det-sec"><h4>Descrição</h4><p>' + escDet(d.descricao_completa).replace(/\n/g, '<br>') + '</p></div>';
+        if (Array.isArray(info.specs) && info.specs.length) h += '<div class="det-sec"><h4>Especificações</h4><table class="det-tab">' + info.specs.map(s => '<tr><td>' + escDet(s.label) + '</td><td>' + escDet(s.valor) + '</td></tr>').join('') + '</table></div>';
+        const fn = v => (v == null ? '' : String(v).replace('.', ','));
+        const dimTxt = o => o ? [o.c, o.l, o.a].map(fn).join(' × ') + ' cm' : '';
+        const di = info.dimensoes;
+        if (di) {
+            const lin = [];
+            if (di.maquina) lin.push(['Dimensões da máquina (C × L × A)', dimTxt(di.maquina)]);
+            if (di.embalagem) lin.push(['Dimensões da embalagem (C × L × A)', dimTxt(di.embalagem)]);
+            if (di.peso_liquido) lin.push(['Peso líquido', fn(di.peso_liquido) + ' kg']);
+            if (di.peso_bruto) lin.push(['Peso bruto', fn(di.peso_bruto) + ' kg']);
+            if (lin.length) {
+                h += '<div class="det-sec"><h4>Dimensões e peso</h4><table class="det-tab">' + lin.map(x => '<tr><td>' + escDet(x[0]) + '</td><td>' + escDet(x[1]) + '</td></tr>').join('') + '</table>';
+                const ob = [di.obs_maquina, di.obs_embalagem].filter(Boolean).join(' · ');
+                if (ob) h += '<div class="det-nota">' + escDet(ob) + '</div>';
+                h += '</div>';
+            }
+        }
+        const acomp = (Array.isArray(info.acompanha) ? info.acompanha : []).concat((Array.isArray(d.equipamentos_inclusos) ? d.equipamentos_inclusos : []).map(i => typeof i === 'string' ? i : (i.label || i.nome || '')).filter(Boolean));
+        const acompUn = acomp.filter((x, i) => acomp.findIndex(y => norm(y) === norm(x)) === i);
+        if (acompUn.length) h += '<div class="det-sec"><h4>Acompanha</h4><ul class="det-lista">' + acompUn.map(i => '<li>' + escDet(i) + '</li>').join('') + '</ul></div>';
+        const car = Array.isArray(d.caracteristicas) ? d.caracteristicas : [];
+        if (car.length) {
+            h += '<div class="det-sec"><h4>Características</h4><ul class="det-lista">' + car.map(c => {
+                const lab = escDet(c.label), val = c.valor == null ? '' : String(c.valor);
+                return '<li>' + (val && val !== '✓' ? '<strong>' + lab + ':</strong> ' + escDet(val) : '✓ ' + lab) + '</li>';
+            }).join('') + '</ul></div>';
+        }
+        if (Array.isArray(info.compativeis) && info.compativeis.length) {
+            const maq = info.compativeis.filter(c => c.tipo === 'maquina'), toc = info.compativeis.filter(c => c.tipo === 'tocha');
+            const lst = a => '<ul class="det-lista">' + a.map(c => '<li>' + escDet((c.codigo ? c.codigo + ' — ' : '') + (c.nome || '')) + '</li>').join('') + '</ul>';
+            if (maq.length) h += '<div class="det-sec"><h4>Compatível com as máquinas</h4>' + lst(maq) + '</div>';
+            if (toc.length) h += '<div class="det-sec"><h4>Tochas compatíveis</h4>' + lst(toc) + '</div>';
+        }
+        $('detCorpo').innerHTML = h || '<div class="det-vazio">Sem detalhes cadastrados.</div>';
+    } catch (e) {
+        $('detCorpo').innerHTML = '<div class="det-vazio">Não foi possível carregar os detalhes agora.</div>';
+    }
+}
+function fecharDetalhes() { $('detOverlay').classList.remove('show'); }
+document.getElementById('tableArea').addEventListener('click', e => {
+    const c = e.target.closest('.info-i');
+    if (!c) return;
+    const tr = c.closest('tr');
+    abrirDetalhes(tr.querySelector('.td-code').textContent.trim(), tr.querySelector('.td-name').textContent.replace(/^ⓘ\s*/, '').trim());
+});
+document.getElementById('tableArea').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const c = e.target.closest && e.target.closest('.info-i');
+    if (!c) return;
+    e.preventDefault();
+    const tr = c.closest('tr');
+    abrirDetalhes(tr.querySelector('.td-code').textContent.trim(), tr.querySelector('.td-name').textContent.replace(/^ⓘ\s*/, '').trim());
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharDetalhes(); });
+
+
+function fmt(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+
+const SB_TIMEOUT_MS = 15000;
+
+// Sem timeout, uma falha do Supabase (fora do ar, rede lenta) deixa o fetch
+// pendurado indefinidamente e a tela trava em "Carregando..." pra sempre,
+// sem erro nenhum pro usuário ver. Com AbortController, no máximo SB_TIMEOUT_MS
+// depois a gente desiste e cai no catch de load(), que mostra erro + botão de
+// tentar de novo.
+async function sbFetchRaw(path, extraHeaders) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), SB_TIMEOUT_MS);
+    try {
+        const r = await fetch(SUPABASE_URL+'/rest/v1'+path, {
+            headers: Object.assign({'apikey': SUPABASE_ANON, 'Authorization': 'Bearer '+(typeof TOKEN!=='undefined' && TOKEN ? TOKEN : SUPABASE_ANON)}, extraHeaders||{}),
+            signal: ctrl.signal
+        });
+        if (!r.ok) throw new Error('Supabase respondeu '+r.status+' em '+path);
+        return r;
+    } catch (e) {
+        if (e.name === 'AbortError') throw new Error('Tempo esgotado consultando '+path);
+        throw e;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+async function sbFetch(path) {
+    return comCache('sb:' + path, async () => (await sbFetchRaw(path)).json());
+}
+
+// A API do Supabase limita cada resposta a 1000 linhas por padrão - para
+// tabelas maiores (ex: estoque_zenerp, com milhares de produtos) é preciso
+// buscar em várias páginas até esgotar os registros.
+async function sbFetchAll(path) {
+    return comCache('sb:' + path, async () => {
+        const PAGE = 1000;
+        let offset = 0, all = [], pagina;
+        do {
+            const r = await sbFetchRaw(path, {'Range': offset+'-'+(offset+PAGE-1)});
+            pagina = await r.json();
+            all = all.concat(pagina);
+            offset += PAGE;
+        } while (pagina.length === PAGE);
+        return all;
+    });
+}
+
+async function load() {
+    try {
+        await carregarDados();
+    } catch (e) {
+        console.error('Falha ao carregar tabela de preços:', e);
+        document.getElementById('pageSubtitle').textContent = 'Erro ao carregar';
+        document.getElementById('tableArea').innerHTML =
+            '<div class="error-box"><p>Não foi possível carregar a tabela de preços. Pode ser instabilidade temporária no servidor.</p>'
+            + '<button onclick="location.reload()">Tentar novamente</button></div>';
+    }
+}
+
+async function carregarDados(recarga) {
+    const [tabelaRes, estadosRes, multsRes, prodsRes, catsRes, comsRes, estoqueRes, pmaRes, futuroRes] = await Promise.all([
+        sbFetch('/tabelas?id=in.('+TID+','+MULT_TID+')&select=*'),
+        sbFetch('/estados?select=uf,mult_4_icms,mult_total,bmax_ativo' + (ICMS18_ATIVO ? ',mult_icms18' : '') + '&order=uf'),
+        sbFetch('/multiplicadores?tabela_id=eq.'+MULT_TID+'&select=segmento,classe,porte,categoria_grupo,valor'),
+        sbFetch('/produtos?tabela_id=eq.'+TID+'&ativo=eq.true&pv_sp=gt.0&select=codigo,modelo,pv_sp,porte,icms,ipi,ncm,categoria_id&order=pv_sp'),
+        sbFetch('/categorias?tabela_id=eq.'+TID+'&select=id,nome,ordem,categoria_grupo&order=ordem'),
+        sbFetch('/comissoes?tabela_id=eq.'+TID+'&select=segmento,classe,categoria_grupo,rep_pct,revenda_pct,vendedor_tecnico_pct'),
+        IS_TEST ? sbFetchAll('/estoque_zenerp?select=codigo,quantity_balance') : Promise.resolve([]),
+        TID === 1 ? sbFetch('/tabela_pma_itens?ativo=eq.true&select=codigo,grupo,teto_hibrido,teto_ecommerce,pma_brl').catch(() => []) : Promise.resolve([]),
+        sbFetch('/preco_futuro?tabela_id=eq.' + TID + '&select=codigo,pv_sp_novo,vigencia&limit=2000').catch(() => [])
+    ]);
+    PMAI = {}; (pmaRes || []).forEach(r => { PMAI[r.codigo] = r; });
+
+    estoqueRes.forEach(e => { ESTOQUE[e.codigo] = parseFloat(e.quantity_balance); });
+
+    const tabela = tabelaRes.find(t => t.id === TID);
+    const tabMult = tabelaRes.find(t => t.id === MULT_TID) || tabela;
+    ST = estadosRes;
+    SEG = tabMult.segmentos;
+    CLS = tabMult.classes;
+
+    CLASSES_SEG = {};
+    CLASSES_GRP = {};
+    multsRes.forEach(m => { (CLASSES_SEG[m.segmento] = CLASSES_SEG[m.segmento] || new Set()).add(m.classe); });
+    multsRes.forEach(m => { if (m.categoria_grupo) { const g = m.categoria_grupo.replace(' (estado com BMax)', ''); (CLASSES_GRP[m.segmento + '|' + g] = CLASSES_GRP[m.segmento + '|' + g] || new Set()).add(m.classe); } });
+    multsRes.forEach(m => { const dim = m.categoria_grupo || m.porte; M[m.segmento+m.classe+dim] = parseFloat(m.valor); });
+    comsRes.forEach(c => { CM[c.segmento+'-'+c.classe+'-'+c.categoria_grupo] = c; });
+
+    const catMap = {};
+    catsRes.forEach(c => { catMap[c.id] = c.nome; catGroupById[c.id] = c.categoria_grupo; catGroupByName[c.nome] = c.categoria_grupo; });
+    CATS = catsRes.map(c => c.nome);
+    GRUPOS = [...new Set(catsRes.map(c => c.categoria_grupo).filter(Boolean))].sort((a,b) => (ORDEM_GRUPO[a]??9)-(ORDEM_GRUPO[b]??9));
+
+    const FUT = {}; (futuroRes || []).forEach(f => { FUT[String(f.codigo).trim()] = parseFloat(f.pv_sp_novo); });
+    prodsRes.forEach(p => { const n = FUT[String(p.codigo).trim()]; if (n) p.pv_sp = n; });
+    window.VIG_FUTURA = (futuroRes && futuroRes[0] && futuroRes[0].vigencia) ? futuroRes[0].vigencia.split('-').reverse().join('/') : '01/01/2027';
+    P = prodsRes.map(p => ({...p, cat: catMap[p.categoria_id] || 'SEM CATEGORIA', catGroup: catGroupById[p.categoria_id] || null}));
+
+    PBY = {}; P.forEach(p => { PBY[p.codigo] = p; });
+    if (!recarga) {
+        if (IS_AUTO) { cSeg=''; cCls=0; cCatGrupo=''; }
+        else { cSeg = SEG[0]; cCls = CLS[CLS.length-1]; }
+        const pf = lerPrefs();
+        if (pf.uf && ST.some(s => s.uf === pf.uf)) cState = pf.uf;
+        if (pf.seg && SEG.includes(pf.seg)) cSeg = pf.seg;
+        if (pf.cls && CLS.includes(pf.cls)) cCls = pf.cls;
+        if (IS_AUTO && pf.grupo && GRUPOS.includes(pf.grupo)) cCatGrupo = pf.grupo;
+    }
+    detectarMudancas();
+
+    const atualizado = new Date(tabela.atualizado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    TABELA_ATUALIZADA_EM = tabelaRes.slice().sort((a, b) => a.id - b.id).map(x => x.atualizado_em).join('|');
+    document.getElementById('pageSubtitle').textContent = `PREÇOS VÁLIDOS A PARTIR DE ${window.VIG_FUTURA} · ${P.length} produtos${(futuroRes && futuroRes.length) ? '' : ' · nenhum reajuste publicado ainda'}`;
+
+    if (IS_AUTO) {
+        document.getElementById('pageTitle').innerHTML = 'Tabela de Preços Boxer <img src="bpartner-logo.png" alt="BPartner" style="height:28px;vertical-align:middle;margin-left:10px">';
+        document.querySelector('.header').style.borderBottomColor = '#e30613';
+        document.getElementById('navBtn').href = 'tabela-teste.html?t=1';
+        document.getElementById('navBtn').innerHTML = '&#10132; Tabela Revendas';
+        document.title = 'Tabela de Preços Boxer - Automação';
+        document.getElementById('segLabel').textContent = 'Origem do lead';
+        document.getElementById('catGrupoWrap').style.display = '';
+    } else {
+        document.getElementById('navBtn').href = 'tabela-teste.html?t=2';
+        document.getElementById('navBtn').innerHTML = '<img src="bpartner-logo.png" alt="BPartner" height="26" style="display:block">';
+    }
+
+    if (!recarga) buildFilters();
+    render();
+}
+
+function buildFilters() {
+    const sel = document.getElementById('selState');
+    ST.forEach(s => { const o = document.createElement('option'); o.value=s.uf; o.textContent=s.uf; sel.appendChild(o); });
+    sel.value = cState;
+    sel.addEventListener('change', () => { cState=sel.value; render(); });
+
+    const sd = document.getElementById('segBtns');
+    SEG.forEach(s => { const b=document.createElement('button'); b.className='fb'+(s===cSeg?' on':''); b.textContent=s; b.addEventListener('click',()=>{cSeg=s;updBtns();render();}); sd.appendChild(b); });
+
+    const cd = document.getElementById('clsBtns');
+    CLS.forEach(c => { const b=document.createElement('button'); b.className='fb fb-classe'+(c===cCls?' on':''); b.textContent = (IS_AUTO && c === 7) ? 'Sem revenda' : c; b.dataset.cls = c; b.addEventListener('click',()=>{cCls=c;updBtns();render();}); cd.appendChild(b); });
+
+    const gd = document.getElementById('catGrupoBtns');
+    GRUPOS.forEach(g => { const b=document.createElement('button'); b.className='fb'+(g===cCatGrupo?' on':''); b.textContent=g; b.addEventListener('click',()=>{cCatGrupo=g;refreshCatSelect();updBtns();render();}); gd.appendChild(b); });
+
+    document.getElementById('searchInput').addEventListener('input', e => { cSearch=e.target.value; render(); });
+    refreshCatSelect();
+}
+
+function refreshCatSelect() {
+    const cs = document.getElementById('selCat');
+    cs.innerHTML = '';
+    if (IS_AUTO && !cCatGrupo) { cs.disabled = true; cCat = 'TODAS'; return; }
+    cs.disabled = false;
+    const opts = IS_AUTO ? CATS.filter(c => catGroupByName[c] === cCatGrupo) : CATS;
+    const oA = document.createElement('option'); oA.value='TODAS'; oA.textContent = IS_AUTO ? `Todas de ${cCatGrupo} (${opts.length})` : `Todas as categorias (${P.length})`; cs.appendChild(oA);
+    opts.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; cs.appendChild(o); });
+    cCat = 'TODAS';
+    cs.onchange = () => { cCat=cs.value; render(); };
+}
+
+function updBtns() {
+    document.querySelectorAll('#segBtns .fb').forEach(b => b.className='fb'+(b.textContent===cSeg?' on':''));
+    document.querySelectorAll('#clsBtns .fb').forEach(b => b.className='fb fb-classe'+(parseInt(b.dataset.cls)===cCls?' on':''));
+    document.querySelectorAll('#catGrupoBtns .fb').forEach(b => b.className='fb'+(b.textContent===cCatGrupo?' on':''));
+}
+
+function updateComissao() {
+    const box = document.getElementById('comissaoBox');
+    if (!IS_AUTO || !cCatGrupo) { box.style.display='none'; return; }
+    const c = CM[cSeg+'-'+cCls+'-'+cCatGrupo];
+    if (c) {
+        let text = `Representante = <span>${parseFloat(c.rep_pct)}%</span>`;
+        if (c.revenda_pct !== null) text += ` · Revenda = <span>${parseFloat(c.revenda_pct)}%</span>`;
+        if (c.vendedor_tecnico_pct !== null) text += ` · Vendedor Técnico = <span>${parseFloat(c.vendedor_tecnico_pct)}%</span>`;
+        box.style.display = 'block';
+        document.getElementById('comissaoText').innerHTML = text;
+    } else { box.style.display='none'; }
+}
+
+// --- preferencias do representante (ultima escolha) ---
+const PREFS_KEY = 'tabela_prefs_2027_' + TID;
+function lerPrefs() { try { return JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function salvarPrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify({ uf: cState, seg: cSeg, cls: cCls, grupo: cCatGrupo })); } catch (e) {} }
+
+// --- O que mudou: comparacao feita no proprio aparelho (preco base e itens novos, 7 dias) ---
+const SNAP_KEY = 'tabela_snap_2027_' + TID;
+let CHG = {}, FILTRO_MUD = false, FILTRO_DISP = '', _filtroDispCarregando = false;
+function detectarMudancas() {
+    try {
+        const ant = JSON.parse(localStorage.getItem(SNAP_KEY) || 'null');
+        const agora = {}; P.forEach(p => { agora[p.codigo] = p.pv_sp; });
+        const hoje = Date.now();
+        const chg = (ant && ant.chg) || {};
+        Object.keys(chg).forEach(k => { if (hoje - chg[k].em > 7 * 864e5) delete chg[k]; });
+        const mh = JSON.stringify(M).length + ':' + Object.keys(M).sort().map(k => k + '=' + M[k]).join(',').length + ':' + Object.values(M).reduce((a, v) => a + v, 0).toFixed(6);
+        let mhEm = ant && ant.mhEm;
+        if (ant && ant.p) {
+            P.forEach(p => {
+                const antes = ant.p[p.codigo];
+                if (antes === undefined) chg[p.codigo] = { t: 'novo', em: hoje };
+                else if (Math.abs(antes - p.pv_sp) > 0.005) chg[p.codigo] = { t: 'preco', de: antes, para: p.pv_sp, em: hoje };
+            });
+            if (ant.mh && ant.mh !== mh) mhEm = hoje;
+        }
+        localStorage.setItem(SNAP_KEY, JSON.stringify({ p: agora, chg, mh, mhEm, em: hoje }));
+        CHG = chg;
+        const av = $('avisoMult');
+        if (av) {
+            if (mhEm && hoje - mhEm < 7 * 864e5) { av.style.display = ''; av.textContent = 'Multiplicadores de preço atualizados em ' + new Date(mhEm).toLocaleDateString('pt-BR'); }
+            else av.style.display = 'none';
+        }
+    } catch (e) { CHG = {}; }
+    atualizarChips();
+}
+function tagMud(codigo) {
+    const c = CHG[codigo];
+    if (!c) return '';
+    if (c.t === 'novo') return '<span class="tag-mud tag-novo" title="Item novo na tabela">Novo</span>';
+    return '<span class="tag-mud" title="Preço base alterado: de ' + fmt(c.de) + ' para ' + fmt(c.para) + '">Preço alterado</span>';
+}
+function atualizarChips() {
+    const n = P.filter(p => CHG[p.codigo]).length;
+    const m = $('chipMud');
+    if (m) { m.style.display = n ? '' : 'none'; m.textContent = '🆕 ' + n + ' novos/alterados'; m.classList.toggle('on', FILTRO_MUD); }
+    const o = $('chipOk'), pv = $('chipPrev');
+    if (o) o.classList.toggle('on', FILTRO_DISP === 'ok');
+    if (pv) pv.classList.toggle('on', FILTRO_DISP === 'prev');
+}
+function alternarFiltroMud() { FILTRO_MUD = !FILTRO_MUD; atualizarChips(); render(); }
+function itensBaseFiltro() {
+    let it = P;
+    if (IS_AUTO) it = it.filter(p => p.catGroup === cCatGrupo);
+    if (cCat !== 'TODAS') it = it.filter(p => p.cat === cCat);
+    it = it.filter(visivelNoSegmento);
+    if (cSearch.trim()) { const q = cSearch.toLowerCase(); it = it.filter(p => p.modelo.toLowerCase().includes(q) || p.codigo.toLowerCase().includes(q)); }
+    return it;
+}
+function alternarFiltroDisp(t) {
+    FILTRO_DISP = (FILTRO_DISP === t) ? '' : t;
+    atualizarChips();
+    if (FILTRO_DISP) logUso('filtro_disponibilidade', { tabela: TID, filtro: FILTRO_DISP });
+    render();
+}
+async function carregarDispFiltro() {
+    if (_filtroDispCarregando) return;
+    const falta = itensBaseFiltro().filter(p => !DISP[dispKey(p.codigo, 1)]);
+    if (!falta.length) return;
+    _filtroDispCarregando = true;
+    render();
+    try {
+        const r = await fetch(HUB_API + '/api/disponibilidade?target=tabela', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ codigos: falta.map(p => p.codigo) })
+        });
+        if (!r.ok) throw new Error('Hub respondeu ' + r.status);
+        const j = await r.json();
+        falta.forEach(p => {
+            DISP[dispKey(p.codigo, 1)] = Object.assign({}, (j.resultados || {})[String(p.codigo).toUpperCase() + '|1'] || { tipo: 'sem_info' }, { em: j.consultado_em, t: Date.now() });
+        });
+        if (j.fup_em) FUP_EM = j.fup_em;
+    } catch (e) {
+        console.error('Falha ao consultar disponibilidade (filtro)', e);
+        falta.forEach(p => { DISP[dispKey(p.codigo, 1)] = { tipo: 'erro' }; });
+    }
+    _filtroDispCarregando = false;
+    render();
+}
+
+// --- botao Regras: resumo da politica (texto editavel no admin) ---
+let REGRAS = null;
+function regrasHtml(txt) {
+    const out = []; let tab = null, ul = null;
+    const fecharTab = () => { if (tab) { out.push('<div class="regras-scroll"><table class="det-tab regras-tab">' + tab.map((r, i) => {
+        const hit = i > 0 && r[0].split(',').map(s => s.trim()).includes(cState);
+        return '<tr' + (hit ? ' class="uf-hit"' : '') + '>' + r.map(c => (i === 0 ? '<th>' : '<td>') + escDet(c) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>'; }).join('') + '</table></div>'); tab = null; } };
+    const fecharUl = () => { if (ul) { out.push('<ul class="det-lista">' + ul.map(x => '<li>' + escDet(x) + '</li>').join('') + '</ul>'); ul = null; } };
+    String(txt || '').split(/\r?\n/).forEach(l => {
+        const t = l.trim(); if (!t) return;
+        if (t.includes(' | ')) { fecharUl(); (tab = tab || []).push(t.split(' | ').map(s => s.trim())); return; }
+        fecharTab();
+        if (t.startsWith('## ')) { fecharUl(); out.push('<h5>' + escDet(t.slice(3)) + '</h5>'); }
+        else if (t.startsWith('- ')) { (ul = ul || []).push(t.slice(2)); }
+        else { fecharUl(); out.push('<p>' + escDet(t) + '</p>'); }
+    });
+    fecharTab(); fecharUl();
+    return out.join('');
+}
+function resumoUF(regras) {
+    for (const r of regras) {
+        for (const l of String(r.conteudo || '').split(/\r?\n/)) {
+            const c = l.split(' | ').map(s => s.trim());
+            if (c.length >= 3 && c[0].split(',').map(s => s.trim()).includes(cState)) {
+                if (/FOB/i.test(c[1])) return cState + ' · Frete FOB: o cliente indica a transportadora';
+                return cState + ' · Frete CIF com pedido a partir de ' + c[2] + ' · abaixo disso, frete fixo de ' + (c[3] || '—');
+            }
+        }
+    }
+    return '';
+}
+async function abrirRegras() {
+    $('regrasTitulo').textContent = 'Regras — ' + (TID === 1 ? 'Revendas' : 'BMAX');
+    $('regrasUF').innerHTML = '';
+    $('regrasCorpo').innerHTML = '<p>Carregando…</p>';
+    $('regrasOverlay').classList.add('show');
+    logUso('ver_regras', { tabela: TID });
+    try {
+        if (!REGRAS) REGRAS = await sbFetch('/tabela_regras?tabela_id=eq.' + REGRAS_TID + '&select=ordem,titulo,conteudo&order=ordem,id');
+        if (!REGRAS.length) { $('regrasCorpo').innerHTML = '<p>Nenhuma regra cadastrada ainda.</p>'; return; }
+        const uf = resumoUF(REGRAS);
+        $('regrasUF').innerHTML = uf ? '<div class="regras-uf">' + escDet(uf) + '</div>' : '';
+        $('regrasCorpo').innerHTML = REGRAS.map((r, i) => '<details' + (i === 0 ? ' open' : '') + '><summary>' + escDet(r.titulo) + '</summary>' + regrasHtml(r.conteudo) + '</details>').join('');
+    } catch (e) {
+        $('regrasCorpo').innerHTML = '<p>Não foi possível carregar as regras agora.</p>';
+    }
+}
+function fecharRegras() { $('regrasOverlay').classList.remove('show'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharRegras(); });
+
+// --- barra fixa: total do pedido (itens com QTD ou selecionados) e classe indicada pelo valor ---
+const CLASSES_VALOR_FISICA = [[1, 20000], [2, 7000], [3, -1]]; // politica de Revendas: classe da Fisica pelo valor do pedido
+function precoUnitCls(p, cls) {
+    const st = ST.find(s => s.uf === cState);
+    if (!st) return null;
+    const tb = p.pv_sp * fatorUF(st, p) / (1 - parseFloat(st.mult_total) / 100);
+    const scm = M[cSeg + cls + (IS_AUTO ? grupoPreco(p.catGroup) : p.porte)];
+    return scm === undefined ? null : tb * scm;
+}
+function itensDoPedido() {
+    const cods = new Set([...Object.keys(QTD).filter(k => QTD[k] > 0), ...selecionados.keys()]);
+    const out = [];
+    cods.forEach(c => { const p = PBY[c]; if (!p) return; const q = QTD[c] > 0 ? QTD[c] : (selecionados.has(c) ? 1 : 0); if (q > 0) out.push({ p, q }); });
+    return out;
+}
+function totalNaClasse(itens, cls) {
+    let t = 0, sem = 0;
+    itens.forEach(({ p, q }) => { const u = precoUnitCls(p, cls); if (u == null) sem++; else t += u * q; });
+    return { t, sem };
+}
+function classeIndicada(itens) {
+    const set = CLASSES_SEG[cSeg] || new Set();
+    for (const [c, min] of CLASSES_VALOR_FISICA) { if (set.has(c) && totalNaClasse(itens, c).t > min) return c; }
+    return null;
+}
+function aplicarClasse(c) { cCls = c; updBtns(); render(); }
+
+// BMax aparece so nos estados marcados no admin (Estados > Segmento BMax)
+function bmaxAtivoNaUF() { const s = ST.find(x => x.uf === cState); return !!(s && s.bmax_ativo); }
+// BMAX: em estado COM revenda BMax o preco das maquinas usa o conjunto 'estado com BMax' (referencia = revenda BMax); nos demais, o conjunto padrao (referencia = Varejo)
+function grupoPreco(g) { return (g === 'Máquinas' && bmaxAtivoNaUF()) ? 'Máquinas (estado com BMax)' : g; }
+// BMAX Maquinas: markup da classe sobre o preco de referencia (revenda BMax F1 em estado com BMax; Varejo Fisica Grandes F1 = 0,97 nos demais)
+function dicaMarkup(seg, c) {
+    if (!IS_AUTO || cCatGrupo !== 'Máquinas') return '';
+    const m = M[seg + c + grupoPreco('Máquinas')];
+    if (!m) return '';
+    const com = bmaxAtivoNaUF();
+    const ref = (com ? 0.92 : 0.97) / 1.308;
+    const pct = Math.round((m / ref - 1) * 1000) / 10;
+    return 'Markup de ' + String(pct).replace('.', ',') + '% sobre o preço de ' + (com ? 'revenda BMax (classe 1)' : 'Varejo Física (classe 1, Grandes)');
+}
+// ---- nova politica: Ecommerce so PMA e sem Grandes; teto mensal por item do PMA (Hibrido e Ecommerce)
+function visivelNoSegmento(p) { return !(TID === 1 && cSeg === 'Ecommerce') || (!!PMAI[p.codigo] && p.porte !== 'Grandes'); }
+function tetoFront(p) {
+    const it = PMAI[p.codigo];
+    if (!it || TID !== 1 || (cSeg !== 'Híbrido' && cSeg !== 'Ecommerce')) return null;
+    const base = cSeg === 'Híbrido' ? it.teto_hibrido : it.teto_ecommerce;
+    if (base == null) return null;
+    return cCls === 2 ? Math.ceil(base / 2) : base;
+}
+function tagTeto(p) {
+    const t = tetoFront(p);
+    return t == null ? '' : '<span class="tag-teto" title="Teto mensal de faturamento deste item (grupo econômico, mês calendário). Acima dele, o faturamento do excedente depende de liberação do gerente comercial.">Teto ' + t + '/mês</span>';
+}
+function excedenteFront(p, q) {
+    const teto = tetoFront(p);
+    if (teto == null) return null;
+    const acum = (window._consumoMes || {})[p.codigo] || 0;
+    const exc = Math.min(q, Math.max(0, acum + q - teto));
+    return exc > 0 ? { teto, acum, exc } : null;
+}
+function removerNaoPermitidos() {
+    Object.keys(QTD).forEach(c => { const p = PBY[c]; if (p && !visivelNoSegmento(p)) { delete QTD[c]; selecionados.delete(c); } });
+    render(); updateBar();
+}
+function dicaClasse(seg, c) {
+    if (seg === 'Física' || seg === 'BMax') return c === 1 ? 'Pedidos acima de R$ 20.000' : (c === 2 ? 'Pedidos acima de R$ 7.000' : (c === 3 ? 'Pedidos até R$ 6.999' : ''));
+    if (seg === 'Híbrido' || seg === 'Ecommerce') return c === 1 ? 'Cliente sem ocorrência' : (c === 2 ? 'Cliente com ocorrência' : '');
+    return '';
+}
+// cada segmento mostra so as classes que existem nos multiplicadores (Hibrido/Ecommerce: 1 e 2)
+function ajustarClasses() {
+    if (IS_AUTO) {
+        // BMAX: cada grupo/segmento mostra so as classes que existem; 'Sem revenda' (classe 7) so em Maquinas + segmento Boxer e so em estado SEM revenda BMax
+        const set = CLASSES_GRP[cSeg + '|' + cCatGrupo];
+        const existentes = (cCatGrupo && set) ? [...set] : CLS.filter(c => c !== 7);
+        const bloqueada7 = bmaxAtivoNaUF();
+        if (cCls === 7 && (!existentes.includes(7) || bloqueada7)) { cCls = 0; updBtns(); }
+        document.querySelectorAll('#clsBtns .fb').forEach(b => {
+            const c = parseInt(b.dataset.cls);
+            const existe = existentes.includes(c);
+            b.style.display = existe ? '' : 'none';
+            b.disabled = (c === 7 && bloqueada7);
+            b.style.opacity = b.disabled ? '.45' : '';
+            b.style.cursor = b.disabled ? 'not-allowed' : '';
+            b.title = c === 7
+                ? ('Para PCIs do projeto BMax sem revenda envolvida. Use somente nesses casos.' + (bloqueada7 ? ' Indisponível: este estado tem revenda BMax.' : ''))
+                : (() => { let t = dicaMarkup(cSeg, c) || dicaClasse(cSeg, c); if (c === 6) t += (t ? ' · ' : '') + 'Também vale para pedido abaixo do mínimo e para o primeiro preço do PCI 12.'; return t || 'Classe 1 = menor preço e comissão; classe 6 = maior.'; })();
+        });
+        return;
+    }
+    const set = CLASSES_SEG[cSeg];
+    if (!set) return;
+    const permitidas = [...set].sort((a, b) => a - b);
+    if (!permitidas.includes(cCls)) { cCls = permitidas[permitidas.length - 1]; updBtns(); }
+    document.querySelectorAll('#clsBtns .fb').forEach(b => {
+        const c = parseInt(b.textContent);
+        b.style.display = permitidas.includes(c) ? '' : 'none';
+        b.title = dicaClasse(cSeg, c);
+    });
+}
+function render() {
+    agendarLogFiltro();
+    if (cSeg === 'BMax' && !bmaxAtivoNaUF()) { cSeg = SEG[0]; updBtns(); }
+    document.querySelectorAll('#segBtns .fb').forEach(b => { if (b.textContent === 'BMax') b.style.display = bmaxAtivoNaUF() ? '' : 'none'; });
+    ajustarClasses();
+    salvarPrefs();
+    const st = ST.find(s => s.uf===cState);
+    const a = document.getElementById('tableArea');
+
+    if (IS_AUTO && (!cSeg || !cCls || !cCatGrupo)) {
+        a.innerHTML = '<div class="empty"><p style="font-size:18px">Selecione Origem do lead, Categoria e Classe para ver os preços</p></div>';
+        document.getElementById('footState').textContent = cState;
+        document.getElementById('footSeg').textContent = cSeg || '—';
+        document.getElementById('footCls').textContent = cCls || '—';
+        updateComissao();
+        return;
+    }
+
+    let items = P;
+    if (IS_AUTO) items = items.filter(p => p.catGroup === cCatGrupo);
+    if (cCat !== 'TODAS') items = items.filter(p => p.cat===cCat);
+    items = items.filter(visivelNoSegmento);
+    if (cSearch.trim()) { const q=cSearch.toLowerCase(); items=items.filter(p=>p.modelo.toLowerCase().includes(q)||p.codigo.toLowerCase().includes(q)); }
+
+    if (FILTRO_MUD) items = items.filter(p => CHG[p.codigo]);
+    if (FILTRO_DISP) {
+        if (_filtroDispCarregando) { a.innerHTML = '<div class="loading">Consultando disponibilidade…</div>'; updateComissao(); updateBar(); return; }
+        if (items.some(p => !DISP[dispKey(p.codigo, 1)])) { carregarDispFiltro(); a.innerHTML = '<div class="loading">Consultando disponibilidade…</div>'; updateComissao(); updateBar(); return; }
+        items = items.filter(p => { const r = DISP[dispKey(p.codigo, 1)]; return r && r.tipo === FILTRO_DISP; });
+    }
+
+    const g = {};
+    items.forEach(p => { if(!g[p.cat]) g[p.cat]=[]; g[p.cat].push(p); });
+
+    a.innerHTML='';
+    const gr = IS_AUTO ? '#1d327b,#e30613' : '#1d327b,#25bbee';
+
+    if (!items.length) { a.innerHTML='<div class="empty"><p style="font-size:18px">Nenhum produto encontrado</p></div>'; }
+    else {
+        CATS.filter(c => g[c]).forEach(cat => { const ps = g[cat];
+            const d = document.createElement('div'); d.className='cat-group';
+            d.innerHTML = `<div class="cat-header" style="background:linear-gradient(90deg,${gr})"><span>${cat}</span><span class="cat-badge">${ps.length} itens</span></div>`;
+            let r = '';
+            ps.forEach(p => {
+                const tb = p.pv_sp * fatorUF(st, p) / (1 - parseFloat(st.mult_total)/100);
+                const dim = IS_AUTO ? grupoPreco(p.catGroup) : p.porte;
+                const k = cSeg+cCls+dim;
+                const scm = M[k];
+                let pc = scm!==undefined ? `<td class="td-price-final">${fmt(tb*scm*fatorVista())}</td>` : `<td class="td-price-final" style="text-align:right;color:#a0aec0;font-style:italic;font-size:12px">N/D</td>`;
+                const ic = cState==='SP' ? p.icms : 4;
+                const jaSel = selecionados.has(p.codigo);
+                const celFim = `<td class="ac"><input type="number" class="qtd-input" min="0" step="1" placeholder="0" data-codigo="${p.codigo}" value="${QTD[p.codigo]||''}" style="width:56px;text-align:center"></td><td class="ac disp-cell" data-codigo="${p.codigo}">${dispHtml(p.codigo)}</td>`;
+                if (IS_AUTO) {
+                    const podeSelecionar = ['Laser', 'Robô', 'Máquinas'].includes(p.catGroup);
+                    const celSel = podeSelecionar
+                        ? `<td class="ac"><button class="btn-sel${jaSel?' selecionado':''}" data-sel="${p.codigo}" data-modelo="${p.modelo.replace(/"/g,'&quot;')}" data-cat="${p.cat}" data-pvsp="${p.pv_sp}" data-final="${(tb*(scm||1)).toFixed(2)}" data-mult="${scm||''}" data-porte="${p.porte}" onclick="toggleSel(this)">${jaSel?'✓ Selecionado':'+ Selecionar'}</button></td>`
+                        : `<td class="ac"></td>`;
+                    r += `<tr${jaSel?' class="row-sel"':''}>${celSel}<td class="td-code">${p.codigo}</td><td class="td-name"><span class="info-i" title="Ver foto, descrição e características" role="button" tabindex="0">ⓘ</span>${p.modelo}${tagMud(p.codigo)}${tagTeto(p)}</td><td class="ac"><span class="size-badge ${SZC[p.porte]||'sz-grd'}">${SZ[p.porte]||p.porte}</span></td><td class="td-price-base">${fmt(tb)}</td>${pc}<td class="td-pct">${ic}%</td><td class="td-pct">${p.ipi}%</td><td class="td-ncm">${p.ncm}</td>${celFim}</tr>`;
+                } else {
+                    const celQtd = IS_TEST ? `<td class="ac"><input type="number" class="qtd-input" min="0" placeholder="0" data-codigo="${p.codigo}" style="width:56px;text-align:center"></td>` : '';
+                    const celExtra = IS_TEST ? `<td class="ac disponivel-cell" data-codigo="${p.codigo}"></td><td class="ac previsao-cell" data-codigo="${p.codigo}"></td>` : '';
+                    r += `<tr>${celQtd}<td class="td-code">${p.codigo}</td><td class="td-name"><span class="info-i" title="Ver foto, descrição e características" role="button" tabindex="0">ⓘ</span>${p.modelo}${tagMud(p.codigo)}${tagTeto(p)}</td><td class="ac"><span class="size-badge ${SZC[p.porte]||'sz-grd'}">${SZ[p.porte]||p.porte}</span></td><td class="td-price-base">${fmt(tb)}</td>${pc}<td class="td-pct">${ic}%</td><td class="td-pct">${p.ipi}%</td><td class="td-ncm">${p.ncm}</td>${celFim}</tr>`;
+                }
+            });
+            const propHeader = IS_AUTO ? '<th class="ac" style="width:110px">Proposta</th>' : '';
+            const qtdHeader = IS_TEST ? '<th class="ac" style="width:70px">QTD</th>' : '';
+            const extraHeader = '<th class="ac" style="width:70px">QTD</th><th class="ac" style="width:170px">Disponibilidade</th>';
+            d.innerHTML += `<div class="tbl-wrap"><table><thead><tr>${propHeader}${qtdHeader}<th class="al">Código</th><th class="al">Descrição</th><th class="ac">Porte</th><th class="ar">Tabela</th><th class="ar">c/ Desconto${AVISTA ? ' + à vista' : ''}</th><th class="ar">ICMS</th><th class="ar">IPI</th><th class="al">NCM</th>${extraHeader}</tr></thead><tbody>${r}</tbody></table></div>`;
+            a.appendChild(d);
+        });
+    }
+    document.getElementById('footState').textContent = cState;
+    document.getElementById('footSeg').textContent = cSeg;
+    document.getElementById('footCls').textContent = cCls + (dicaClasse(cSeg, cCls) ? ' — ' + dicaClasse(cSeg, cCls) : '');
+    updateComissao();
+    updateBar();
+}
+
+function updateBarAntigo() {
+    const n = selecionados.size;
+    const bar = document.getElementById('barProposta');
+    if (n > 0) {
+        bar.classList.add('visible');
+        document.getElementById('barContador').innerHTML = '<strong>'+n+'</strong> item'+(n>1?'s selecionados':' selecionado');
+    } else {
+        bar.classList.remove('visible');
+    }
+}
+
+// --- pagamento: a vista (desconto item a item e no total), parcela minima e frete ---
+let AVISTA = false, PARC = 1, _regrasBarCarregando = false;
+const COND_PADRAO = { 1: { pedMin: 3000, dupMin: 800, vista: 3 }, 2: { pedMin: 6500, dupMin: 650, vista: 3 } };
+function numBR(s) { return parseFloat(String(s).replace(/[^\d,]/g, '').replace(',', '.')); }
+// valores vindos do texto das regras (editaveis no admin); se nao achar, usa o padrao da politica
+function condicoes() {
+    const c = Object.assign({}, COND_PADRAO[TID] || COND_PADRAO[1]);
+    const txt = (REGRAS || []).map(r => r.conteudo || '').join('\n');
+    let m;
+    if ((m = txt.match(/Pedido (?:normal|m[ií]nimo):\s*R\$\s*([\d.]+)/i))) c.pedMin = numBR(m[1]);
+    if ((m = txt.match(/duplicata:\s*R\$\s*([\d.]+)/i))) c.dupMin = numBR(m[1]);
+    if ((m = txt.match(/(\d+(?:,\d+)?)% de desconto à vista/i)) || (m = txt.match(/à vista:\s*(\d+(?:,\d+)?)% de desconto/i))) c.vista = numBR(m[1]);
+    return c;
+}
+function freteUF() {
+    for (const r of (REGRAS || [])) {
+        for (const l of String(r.conteudo || '').split(/\r?\n/)) {
+            const c = l.split(' | ').map(s => s.trim());
+            if (c.length >= 3 && c[0].split(',').map(s => s.trim()).includes(cState)) {
+                if (/FOB/i.test(c[1])) return { tipo: 'FOB' };
+                return { tipo: 'CIF', min: numBR(c[2]), frete: numBR(c[3] || '') };
+            }
+        }
+    }
+    return null;
+}
+function fatorVista() { return AVISTA ? 1 - condicoes().vista / 100 : 1; }
+function mudarPagamento(v) { AVISTA = v === 'v'; if (!AVISTA) PARC = parseInt(v) || 1; render(); }
+
+function updateBar() {
+    const bar = $('barProposta');
+    const itens = itensDoPedido();
+    const n = itens.length;
+    if (!n) { bar.classList.remove('visible'); return; }
+    bar.classList.add('visible');
+    $('btnGerar').style.display = IS_AUTO ? '' : 'none';
+    $('btnOrc').style.display = TID === 1 ? '' : 'none';
+    const un = itens.reduce((a, x) => a + x.q, 0);
+    $('barContador').innerHTML = '<strong>' + n + '</strong> ' + (n > 1 ? 'itens' : 'item') + ' · ' + un + ' un.';
+    if (TID !== 1) AVISTA = false; // pagamento/alertas/orcamento so na tabela de Revendas; a BMAX mantem a proposta propria
+    $('barPag').style.display = TID === 1 ? '' : 'none';
+    $('selPag').value = AVISTA ? 'v' : String(PARC);
+    if (!cSeg || !cCls) { $('barTotal').innerHTML = ''; $('barClasse').innerHTML = ''; $('barAlertas').innerHTML = ''; return; }
+    if (!REGRAS && !_regrasBarCarregando) {
+        _regrasBarCarregando = true;
+        sbFetch('/tabela_regras?tabela_id=eq.' + REGRAS_TID + '&select=ordem,titulo,conteudo&order=ordem,id').then(r => { REGRAS = r; }).catch(() => {}).then(() => { _regrasBarCarregando = false; if (REGRAS) updateBar(); });
+    }
+    const cd = condicoes();
+    const r = totalNaClasse(itens, cCls);
+    const cobrado = r.t * fatorVista();
+    $('barTotal').innerHTML = AVISTA
+        ? 'Total: <strong>' + fmt(r.t) + '</strong> · À vista (−' + String(cd.vista).replace('.', ',') + '%): <strong>' + fmt(cobrado) + '</strong>' + (r.sem ? ' <small>(' + r.sem + ' sem preço)</small>' : '')
+        : 'Total: <strong>' + fmt(r.t) + '</strong>' + (r.sem ? ' <small>(' + r.sem + ' sem preço)</small>' : '');
+
+    let hint = '', ajuste = false;
+    const alertas = [];
+    if (!IS_AUTO && (cSeg === 'Física' || cSeg === 'BMax')) {
+        const ind = classeIndicada(itens);
+        if (ind && ind > cCls) {
+            ajuste = true;
+            alertas.push('<span class="bar-alerta">⚠ Preço na classe ' + cCls + ' dá desconto maior que o permitido: pelo total, a classe correta é a ' + ind + ' <button onclick="aplicarClasse(' + ind + ')">Corrigir para classe ' + ind + '</button></span>');
+        } else if (ind && ind < cCls) {
+            ajuste = true;
+            alertas.push('<span class="bar-alerta">⚠ Pelo total, o cliente tem direito à classe ' + ind + ' (preço menor) <button onclick="aplicarClasse(' + ind + ')">Usar classe ' + ind + '</button></span>');
+        } else if (ind) hint = 'Classe ' + ind + ' conforme o valor do pedido ✓';
+        if (ind && ind > 1) {
+            const melhor = ind - 1, lim = (CLASSES_VALOR_FISICA.find(x => x[0] === melhor) || [])[1];
+            if (lim) {
+                const falta = lim + 0.01 - totalNaClasse(itens, melhor).t;
+                if (falta > 0) alertas.push('<span class="bar-info">Faltam <b>' + fmt(falta) + '</b> (a preço da classe ' + melhor + ') para chegar à classe ' + melhor + '</span>');
+            }
+        }
+    }
+    document.querySelectorAll('input.qtd-input').forEach(i => { const tr = i.closest('tr'); if (tr) tr.classList.toggle('row-ajuste', ajuste && itens.some(x => x.p.codigo === i.dataset.codigo)); });
+
+    if (TID === 1 && cSeg === 'Ecommerce') {
+        const fora = itens.filter(x => !visivelNoSegmento(x.p));
+        if (fora.length) alertas.push('<span class="bar-alerta">⚠ Ecommerce só compra os itens liberados para o segmento e não compra máquinas Grandes: ' + fora.length + (fora.length > 1 ? ' itens' : ' item') + ' fora da regra <button onclick="removerNaoPermitidos()">Remover</button></span>');
+    }
+    if (TID === 1 && (cSeg === 'Híbrido' || cSeg === 'Ecommerce')) {
+        const exs = itens.map(x => ({ x, e: excedenteFront(x.p, x.q) })).filter(y => y.e);
+        if (exs.length) alertas.push('<span class="bar-alerta">⚠ Acima do teto mensal em ' + exs.length + (exs.length > 1 ? ' itens' : ' item') + ' (' + exs.slice(0, 2).map(y => esc(y.x.p.modelo.split(' ')[0]) + ' teto ' + y.e.teto).join(', ') + (exs.length > 2 ? '…' : '') + '): o faturamento do excedente depende de liberação do gerente comercial</span>');
+    }
+    if (TID === 1 && (!r.sem || r.t > 0)) {
+        if (cobrado < cd.pedMin && cSeg !== 'Híbrido' && cSeg !== 'Ecommerce') alertas.push('<span class="bar-alerta">Abaixo do pedido mínimo de ' + fmt(cd.pedMin) + ' — adicione mais <b>' + fmt(cd.pedMin - cobrado) + '</b> em produtos</span>');
+        const fr = freteUF();
+        if (fr && fr.tipo === 'CIF' && fr.min && cobrado < fr.min) alertas.push('<span class="bar-alerta">Frete: abaixo do pedido mín. CIF de ' + fmt(fr.min) + ' (' + cState + ') — adicione mais <b>' + fmt(fr.min - cobrado) + '</b> para o frete CIF sair sem custo, ou será cobrado frete de ' + (fr.frete ? fmt(fr.frete) : 'valor fixo') + '</span>');
+        else if (fr && fr.tipo === 'FOB') alertas.push('<span class="bar-info">' + cState + ' é FOB: o cliente indica a transportadora</span>');
+        if (!AVISTA && PARC > 1 && cobrado / PARC < cd.dupMin) {
+            const max = Math.max(1, Math.floor(cobrado / cd.dupMin));
+            alertas.push('<span class="bar-alerta">Parcela de ' + fmt(cobrado / PARC) + ' abaixo do mínimo de ' + fmt(cd.dupMin) + ' por duplicata — adicione mais <b>' + fmt(cd.dupMin * PARC - cobrado) + '</b> ou reduza para ' + (max > 1 ? 'até ' + max + 'x' : 'boleto 1x') + (max > 1 ? '' : ' / à vista') + '</span>');
+        } else if (!AVISTA && cobrado < cd.dupMin) alertas.push('<span class="bar-alerta">Pedido abaixo do mínimo de ' + fmt(cd.dupMin) + ' por duplicata — adicione mais <b>' + fmt(cd.dupMin - cobrado) + '</b></span>');
+    }
+    $('barClasse').innerHTML = hint;
+    $('barAlertas').innerHTML = alertas.join('');
+}
+
+function toggleSel(btn) {
+    const cod = btn.dataset.sel;
+    const tr  = btn.closest('tr');
+    if (selecionados.has(cod)) {
+        selecionados.delete(cod);
+        btn.textContent = '+ Selecionar';
+        btn.classList.remove('selecionado');
+        tr.classList.remove('row-sel');
+    } else {
+        selecionados.set(cod, {
+            codigo:        cod,
+            modelo:        btn.dataset.modelo,
+            cat:           btn.dataset.cat,
+            pv_sp:         parseFloat(btn.dataset.pvsp),
+            preco_final:   parseFloat(btn.dataset.final),
+            multiplicador: btn.dataset.mult ? parseFloat(btn.dataset.mult) : null,
+            porte:         btn.dataset.porte,
+            quantidade:    QTD[cod] > 0 ? QTD[cod] : 1
+        });
+        btn.textContent = '✓ Selecionado';
+        btn.classList.add('selecionado');
+        tr.classList.add('row-sel');
+    }
+    updateBar();
+    logUso(selecionados.has(cod) ? 'selecionar_item' : 'desselecionar_item', { codigo: cod, modelo: btn.dataset.modelo, quantidade: QTD[cod] > 0 ? QTD[cod] : 1 });
+}
+
+function limparSelecao() {
+    ORC_PRECO = {};
+    window._orcPre = null;
+    selecionados.clear();
+    QTD = {};
+    document.querySelectorAll('.qtd-input').forEach(i => { i.value = ''; });
+    atualizarTodasDisponibilidades();
+    document.querySelectorAll('.btn-sel.selecionado').forEach(b => {
+        b.textContent = '+ Selecionar';
+        b.classList.remove('selecionado');
+        b.closest('tr')?.classList.remove('row-sel');
+    });
+    updateBar();
+}
+
+function gerarProposta() {
+    if (selecionados.size === 0) return;
+    if (TID === 2) { alert('Nesta tela de teste os preços da BMAX são uma simulação das regras novas e NÃO geram proposta. Para gerar uma proposta de verdade, use a tabela atual (tabela-de-precos.html?t=2).'); return; }
+    selecionados.forEach((it, c) => { it.quantidade = QTD[c] > 0 ? QTD[c] : 1; });
+    logUso('gerar_proposta', { itens: [...selecionados.values()].map(i => i.codigo + ' x' + i.quantidade), uf: cState, segmento: cSeg, classe: cCls, grupo: cCatGrupo || null });
+    sessionStorage.setItem('proposta_draft', JSON.stringify({
+        itens:    [...selecionados.values()],
+        politica: { uf: cState, segmento: cSeg, classe: cCls, categoria_grupo: cCatGrupo || null }
+    }));
+    window.location.href = '/propostas/login.html';
+}
+
+function avaliarDisponibilidade(qtdInput) {
+    const codigo = qtdInput.dataset.codigo;
+    const row = qtdInput.closest('tr');
+    const cel = row.querySelector('.disponivel-cell');
+    if (!cel) return;
+    const qtd = parseFloat(qtdInput.value);
+    if (!qtd || qtd <= 0) { cel.innerHTML = ''; return; }
+    const saldo = ESTOQUE[codigo];
+    if (saldo === undefined) { cel.innerHTML = '<span style="color:#a0aec0;font-size:12px">?</span>'; return; }
+    const disponivel = saldo >= qtd;
+    cel.innerHTML = `<span title="Saldo: ${saldo}" style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${disponivel?'#38a169':'#e53e3e'}"></span>`;
+}
+
+document.getElementById('tableArea').addEventListener('input', e => {
+    if (e.target.classList.contains('qtd-input')) aoDigitarQtd(e.target);
+});
+$('loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter') pedirCodigo(false); });
+$('loginCodigo').addEventListener('keydown', e => { if (e.key === 'Enter') confirmarCodigo(); });
+
+// --- exportar disponibilidade (Excel): codigo, descricao e disponibilidade; nunca informa quantidade ---
+function itensExport() {
+    const g = $('expGrupo').value, c = $('expCat').value, p = $('expPorte').value;
+    return P.filter(x => (!g || x.catGroup === g) && (!c || x.cat === c) && (!p || x.porte === p));
+}
+function contarExport() { const n = itensExport().length; $('expCont').textContent = n + (n === 1 ? ' item selecionado' : ' itens selecionados'); $('expMsg').textContent = ''; }
+function refreshExpCats() {
+    const g = $('expGrupo').value;
+    const presentes = new Set(P.filter(x => !g || x.catGroup === g).map(x => x.cat));
+    $('expCat').innerHTML = '<option value="">Todas as categorias</option>' + CATS.filter(c => presentes.has(c)).map(c => '<option>' + escDet(c) + '</option>').join('');
+}
+function abrirExportacao() {
+    $('expGrupoWrap').style.display = IS_AUTO ? '' : 'none';
+    $('expGrupo').innerHTML = '<option value="">Todos os grupos</option>' + GRUPOS.map(x => '<option>' + escDet(x) + '</option>').join('');
+    $('expPorte').innerHTML = '<option value="">Todos os portes</option>' + [...new Set(P.map(x => x.porte).filter(Boolean))].map(x => '<option>' + escDet(x) + '</option>').join('');
+    refreshExpCats(); contarExport();
+    $('expOverlay').classList.add('show');
+}
+function fecharExportacao() { $('expOverlay').classList.remove('show'); }
+function rotuloDisp(r) {
+    if (r.tipo === 'ok') return 'Disponível';
+    if (r.tipo === 'prev') return 'Previsão: ' + fmtData(r.iso);
+    if (r.tipo === 'sem_prev') return 'Sem previsão';
+    return 'Sem informação';
+}
+async function gerarExportacao() {
+    const itens = itensExport();
+    if (!itens.length) { $('expMsg').textContent = 'Nenhum item nos filtros escolhidos.'; return; }
+    if (typeof XLSX === 'undefined') { $('expMsg').textContent = 'Não foi possível carregar o gerador de Excel. Verifique a conexão e tente de novo.'; return; }
+    const btn = $('btnExportar');
+    btn.disabled = true; btn.textContent = 'Consultando...'; $('expMsg').textContent = '';
+    try {
+        const r = await fetch(HUB_API + '/api/disponibilidade?target=tabela', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ codigos: itens.map(i => i.codigo) })
+        });
+        if (!r.ok) throw new Error('Hub respondeu ' + r.status);
+        const j = await r.json();
+        const incluir = { ok: $('expOk').checked, prev: $('expPrev').checked, sem_prev: $('expSemPrev').checked, sem_info: $('expSemInfo').checked };
+        const linhas = [];
+        const st = ST.find(s => s.uf === cState) || ST[0];
+        itens.forEach(i => {
+            const res = (j.resultados || {})[String(i.codigo).toUpperCase() + '|1'] || { tipo: 'sem_info' };
+            if (incluir[res.tipo]) linhas.push([String(i.codigo), i.modelo, Math.round(i.pv_sp * fatorUF(st, i) / (1 - parseFloat(st.mult_total) / 100) * 100) / 100, rotuloDisp(res)]);
+        });
+        if (!linhas.length) { $('expMsg').textContent = 'Nenhum item com os status escolhidos.'; return; }
+        const quando = new Date(j.consultado_em || Date.now());
+        const ws = XLSX.utils.aoa_to_sheet([['Código', 'Descrição', 'Tabela', 'Disponibilidade']].concat(linhas));
+        ws['!cols'] = [{ wch: 14 }, { wch: 72 }, { wch: 16 }, { wch: 24 }];
+        for (let r = 2; r <= linhas.length + 1; r++) { if (ws['C' + r]) ws['C' + r].z = '"R$" #,##0.00'; }
+        const filtros = [$('expGrupo').value, $('expCat').value, $('expPorte').value].filter(Boolean).join(' · ') || 'sem filtros';
+        const info = XLSX.utils.aoa_to_sheet([
+            ['Tabela', TID === 1 ? 'Revendas' : 'BMAX'],
+            ['Preço da coluna Tabela', 'preço base de tabela para ' + (st ? st.uf : cState) + ' (antes de segmento e classe)'],
+            ['Consulta em', quando.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })],
+            ['Filtros', filtros],
+            ['Itens', linhas.length],
+            ['Observação', 'Disponibilidade calculada para 1 unidade e sujeita a alteração após a consulta. Preços e disponibilidade podem mudar.']
+        ]);
+        info['!cols'] = [{ wch: 14 }, { wch: 80 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Disponibilidade');
+        XLSX.utils.book_append_sheet(wb, info, 'Informações');
+        const dia = quando.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+        XLSX.writeFile(wb, 'disponibilidade-' + (TID === 1 ? 'revendas' : 'bmax') + '-' + dia + '.xlsx');
+        logUso('exportar_disponibilidade', { tabela: TID, grupo: $('expGrupo').value || null, categoria: $('expCat').value || null, porte: $('expPorte').value || null, itens: linhas.length });
+        fecharExportacao();
+    } catch (e) {
+        console.error(e);
+        $('expMsg').textContent = 'Não foi possível consultar a disponibilidade agora. Tente novamente em instantes.';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Gerar Excel';
+    }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharExportacao(); });
+
+document.body.classList.add('t' + TID);
+(function () {
+    const al = document.getElementById('barAlertas'), tg = document.getElementById('barToggle'), bar = document.getElementById('barProposta');
+    if (!al || !tg) return;
+    const atualiza = () => {
+        const n = al.children.length, cl = document.getElementById('barClasse');
+        const extra = cl && cl.textContent.trim() ? 1 : 0;
+        tg.classList.toggle('tem', n + extra > 0);
+        tg.innerHTML = (n ? '⚠ ' + n + (n > 1 ? ' avisos' : ' aviso') : 'ℹ Classe do pedido') + (bar.classList.contains('open') ? ' ▴' : ' ▾');
+    };
+    new MutationObserver(atualiza).observe(al, { childList: true });
+    new MutationObserver(atualiza).observe(document.getElementById('barClasse'), { childList: true, characterData: true, subtree: true });
+    new MutationObserver(atualiza).observe(bar, { attributes: true, attributeFilter: ['class'] });
+    atualiza();
+})();
+// ---------- melhorias: repetir pedido, classe sugerida, acompanhamento e painel ----------
+async function liberarTetoOrc(id, btn) {
+    if (!confirm('Liberar o faturamento acima do teto mensal deste pedido? A liberação fica registrada com o seu nome.')) return;
+    btn.disabled = true;
+    try { await orcApi({ acao: 'liberar_teto', id }); abrirMeusOrc(); }
+    catch (e) { btn.disabled = false; alert(e.message || 'Não foi possível liberar agora.'); }
+}
+function orcAcompanhar(o) {
+    if (!['enviado', 'visualizado'].includes(o.status) || o.expirado) return '';
+    const DIA = 864e5, agora = Date.now();
+    const ate = new Date(o.validade_em).getTime() - agora;
+    if (ate <= 2 * DIA) { const d = Math.max(1, Math.ceil(ate / DIA)); return '⏰ Vence em ' + d + (d > 1 ? ' dias' : ' dia'); }
+    const base = new Date(o.status === 'visualizado' ? o.ultima_visualizacao_em : o.criado_em).getTime();
+    const d = Math.floor((agora - base) / DIA);
+    if (d >= 2) return o.status === 'visualizado' ? '👀 Visto há ' + d + ' dias, sem aceite' : '📭 Enviado há ' + d + ' dias, o cliente ainda não abriu';
+    return '';
+}
+function filtrarAcompanhar() { $('orcFSt').value = 'acompanhar'; $('orcFQ').value = ''; orcFiltrar(); }
+
+async function abrirRepetir() {
+    if (TID !== 1) return;
+    $('orcTitulo').textContent = 'Repetir pedido de um cliente';
+    $('orcSub').textContent = 'Carrega na tabela os itens do último orçamento do cliente, com os preços de hoje';
+    $('orcCorpo').innerHTML = '<p>Carregando…</p>';
+    $('orcOverlay').classList.add('show'); $('orcOverlay').classList.remove('larga');
+    let j;
+    try { j = await orcApi({ acao: 'listar', leve: true }); kvSet('orcl:' + USER.id, { v: j, ts: Date.now() }); }
+    catch (e) {
+        const c = e.rede ? await cacheValido('orcl:' + USER.id) : null;
+        if (!c) { $('orcCorpo').innerHTML = '<p>Não foi possível carregar seus clientes agora. ' + esc(e.message) + '</p>'; return; }
+        j = c.v;
+    }
+    const vistos = {}; window._REP = [];
+    (j.orcamentos || []).forEach(o => { if (o.status === 'cancelado' || !(o.itens_edicao || []).length || vistos[o.cliente_cnpj]) return; vistos[o.cliente_cnpj] = 1; window._REP.push(o); });
+    if (!window._REP.length) { $('orcCorpo').innerHTML = '<p>Você ainda não tem orçamentos para repetir.</p><div class="orc-acoes"><button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>'; return; }
+    $('orcCorpo').innerHTML = '<input id="repQ" type="search" placeholder="Buscar cliente ou CNPJ" oninput="repetirFiltrar()" style="margin-bottom:12px"><div id="repLista"></div>';
+    repetirFiltrar();
+}
+function repetirFiltrar() {
+    const q = ($('repQ').value || '').trim().toLowerCase(), qd = onlyDig(q);
+    const L = (window._REP || []).filter(o => !q || String(o.cliente_nome).toLowerCase().includes(q) || (qd.length >= 3 && String(o.cliente_cnpj).includes(qd)));
+    $('repLista').innerHTML = L.length ? L.map(o => '<div class="rp-item"><div class="rp-inf"><div class="c-cli">' + esc(o.cliente_nome) + '</div><div class="orc-pass">' + mascCnpj(o.cliente_cnpj) + '</div><div class="orc-pass">Último: ' + esc(o.codigo) + ' · ' + new Date(o.criado_em).toLocaleDateString('pt-BR') + ' · ' + o.itens_edicao.length + (o.itens_edicao.length > 1 ? ' itens' : ' item') + ' · ' + fmt(o.total_final) + (o.classe ? ' · classe ' + o.classe : '') + '</div></div><button class="orc-btn prim" onclick="repetirCarregar(\'' + o.cliente_cnpj + '\')">Carregar na tabela</button></div>').join('') : '<p class="orc-pass">Nenhum cliente encontrado.</p>';
+}
+function repetirCarregar(cnpj) {
+    const o = (window._REP || []).find(x => x.cliente_cnpj === cnpj);
+    if (!o) return;
+    const itens = o.itens_edicao || [];
+    const faltam = itens.filter(i => !PBY[i.codigo]).map(i => i.codigo);
+    ORC_EDIT = null; mostrarBannerEdicao();
+    limparSelecao();
+    if (o.uf && ST.some(s => s.uf === o.uf)) { cState = o.uf; $('selState').value = o.uf; }
+    if (o.segmento && SEG.includes(o.segmento)) cSeg = o.segmento;
+    if (o.classe && CLS.includes(Number(o.classe))) cCls = Number(o.classe);
+    AVISTA = o.pagamento_tipo === 'avista'; PARC = o.parcelas || 1;
+    itens.forEach(i => { if (PBY[i.codigo]) QTD[i.codigo] = i.qtd; });
+    window._orcPre = { cnpj: o.cliente_cnpj, nome: o.cliente_nome, contato: o.cliente_contato || '', email: o.cliente_email || '', celular: o.cliente_celular || '', cidade: o.cliente_cidade || '' };
+    logUso('orc_repetir', { tabela: TID, codigo: o.codigo });
+    fecharOrc();
+    updBtns(); render(); atualizarTodasDisponibilidades(); updateBar();
+    const bar = $('repBar') || document.body.insertBefore(Object.assign(document.createElement('div'), { id: 'repBar' }), document.body.firstChild);
+    bar.innerHTML = '<span>↻ Itens do último orçamento de <b>' + esc(o.cliente_nome) + '</b> (' + esc(o.codigo) + ') carregados com os preços de hoje. Ajuste e clique em <b>Gerar orçamento</b>.' + (faltam.length ? ' <b>Fora da tabela e ignorados:</b> ' + faltam.map(esc).join(', ') + '.' : '') + '</span><button class="orc-btn sm" onclick="document.getElementById(\'repBar\').remove()">Ok</button>';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function aplicarPre() {
+    const p = window._orcPre;
+    if (!p || !$('orcCnpj')) return;
+    if (p.cnpj) $('orcCnpj').value = mascCnpj(p.cnpj);
+    if (p.nome) $('orcNome').value = p.nome;
+    if (p.contato) $('orcContato').value = p.contato;
+    if (p.email) $('orcEmail').value = p.email;
+    if (p.celular) $('orcCel').value = maskTelStr(p.celular);
+    if (p.obs) $('orcObs').value = p.obs;
+    if (p.cidade) window._orcCidade = p.cidade;
+    if (p.cnpj && docValido(p.cnpj)) orcBuscaCnpj();
+}
+function mostrarSugestaoClasse(u) {
+    const el = $('orcSugClasse');
+    if (!el) return;
+    el.innerHTML = '';
+    if (!u || !u.classe || Number(u.classe) === cCls || !CLS.includes(Number(u.classe))) return;
+    el.innerHTML = 'Neste cliente você usou a <b>classe ' + u.classe + '</b> no ' + esc(u.codigo) + ' (' + new Date(u.criado_em).toLocaleDateString('pt-BR') + '). Agora está na classe ' + cCls + '. <button class="orc-btn sm" onclick="usarClasseSugerida(' + Number(u.classe) + ')">Usar classe ' + u.classe + '</button>';
+}
+function usarClasseSugerida(n) {
+    window._orcPre = { cnpj: onlyDig($('orcCnpj').value), nome: $('orcNome').value.trim(), contato: $('orcContato').value.trim(), email: $('orcEmail').value.trim(), celular: $('orcCel').value, obs: $('orcObs').value.trim(), cidade: window._orcCidade || '' };
+    cCls = n; updBtns(); render(); updateBar();
+    abrirOrcamento();
+}
+
+async function abrirPainel(dias) {
+    dias = dias || 30;
+    $('orcTitulo').textContent = 'Painel de orçamentos';
+    $('orcSub').textContent = 'Visão da gestão · últimos ' + dias + ' dias';
+    $('orcCorpo').innerHTML = '<p>Carregando…</p>';
+    $('orcOverlay').classList.add('show', 'larga');
+    try {
+        const j = await orcApi({ acao: 'painel', dias });
+        const t = j.totais, pc = (n, d) => d ? Math.round(n / d * 100) + '%' : '—';
+        const aj = v => v == null ? '<b>—</b>' : '<b class="' + (v < 0 ? 'pn-neg' : 'pn-pos') + '">' + (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',') + '%</b>';
+        const tempo = h => h == null ? '—' : (h < 48 ? Math.round(h) + ' h' : (h / 24).toFixed(1).replace('.', ',') + ' dias');
+        const k = (r, v, sub) => '<div class="pn-k"><span>' + r + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+        const mini = (r, v) => '<div><span>' + r + '</span>' + v + '</div>';
+        $('orcCorpo').innerHTML =
+            '<div class="pn-per">' + [30, 90, 365].map(d => '<button class="' + (d === j.dias ? 'on' : '') + '" onclick="abrirPainel(' + d + ')">' + (d === 365 ? '12 meses' : d + ' dias') + '</button>').join('') + '</div>'
+            + '<div class="pn-kpis">'
+            + k('Orçamentos', t.enviados, t.cancelados + ' cancelados')
+            + k('Vistos pelo cliente', t.vistos, pc(t.vistos, t.enviados))
+            + k('Aceitos', t.aceitos, pc(t.aceitos, t.enviados))
+            + k('Aprovados (pedido)', t.aprovados, pc(t.aprovados, t.enviados))
+            + k('Valor orçado', fmt(t.valor_enviado))
+            + k('Valor aprovado', fmt(t.valor_aprovado))
+            + k('Preço vs tabela', aj(t.ajuste_pct), 'média ponderada')
+            + k('Tempo até o aceite', tempo(t.horas_ate_aceite))
+            + '</div>'
+            + '<h4 class="orc-sec">Por representante</h4>'
+            + (j.representantes.length ? j.representantes.map(r => '<div class="pn-rep"><div class="pn-rh"><span>' + esc(r.nome || '—') + (r.empresa ? ' · ' + esc(r.empresa) : '') + '</span><span>' + fmt(r.valor_enviado) + '</span></div><div class="pn-m">'
+                + mini('Orçamentos', '<b>' + r.enviados + '</b>') + mini('Vistos', '<b>' + pc(r.vistos, r.enviados) + '</b>') + mini('Aceitos', '<b>' + pc(r.aceitos, r.enviados) + '</b>') + mini('Aprovados', '<b>' + r.aprovados + '</b>')
+                + mini('Aprovado R$', '<b>' + fmt(r.valor_aprovado) + '</b>') + mini('Preço vs tabela', aj(r.ajuste_pct)) + mini('Até o aceite', '<b>' + tempo(r.horas_ate_aceite) + '</b>') + '</div></div>').join('') : '<p class="orc-pass">Nenhum orçamento no período.</p>')
+            + '<h4 class="orc-sec">Produtos com maior diferença para a tabela</h4>'
+            + (j.produtos.length ? j.produtos.map(p => '<div class="pn-pr"><span>' + esc(p.modelo) + '<br><span class="orc-pass">Cód. ' + esc(p.codigo) + ' · ' + p.qtd + ' un.</span></span><span style="text-align:right;white-space:nowrap">' + aj(p.ajuste_pct) + '<br><span class="orc-pass">' + (p.diferenca > 0 ? '+' : '−') + fmt(Math.abs(p.diferenca)) + '</span></span></div>').join('') : '<p class="orc-pass">Nenhum ajuste de preço no período.</p>')
+            + (j.truncado ? '<div class="orc-av" style="margin-top:10px">Mostrando os 1.000 orçamentos mais recentes do período.</div>' : '')
+            + '<div class="orc-acoes"><button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>';
+    } catch (e) {
+        $('orcCorpo').innerHTML = '<p>Não foi possível abrir o painel agora. ' + esc(e.message) + '</p><div class="orc-acoes"><button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>';
+    }
+}
+
+// ---------- modo offline (app instalavel) ----------
+// Tabela, estoque consultado, clientes e orcamentos feitos sem sinal ficam no aparelho (IndexedDB) por ate 7 dias.
+const OFF_MS = 7 * 864e5;
+const APP_BUILD = '1794242293';
+let _idbP = null, DADOS_OFF_TS = null, _sync = false;
+function idbAbrir() {
+    if (!_idbP) _idbP = new Promise((res, rej) => {
+        const r = indexedDB.open('boxer-tabela-2027', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+    });
+    return _idbP;
+}
+async function kvGet(k) {
+    try { const db = await idbAbrir(); return await new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (e) { return undefined; }
+}
+async function kvSet(k, v) {
+    try { const db = await idbAbrir(); await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { /* sem armazenamento: segue sem cache */ }
+}
+async function kvDel(k) {
+    try { const db = await idbAbrir(); await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) {}
+}
+async function kvLimparTudo() {
+    try { if (_idbP) { (await _idbP).close(); _idbP = null; } await new Promise(r => { const q = indexedDB.deleteDatabase('boxer-tabela-2027'); q.onsuccess = q.onerror = q.onblocked = r; }); } catch (e) {}
+}
+async function cacheValido(k) { const c = await kvGet(k); return c && Date.now() - c.ts <= OFF_MS ? c : null; }
+function fmtDH(ts) { return new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ''); }
+function novoId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function erroRede(abort) { const e = new Error(abort ? 'A conexão está lenta demais neste momento.' : 'Sem conexão com a internet neste momento.'); e.rede = true; return e; }
+
+// dados do Supabase: tenta a rede e guarda; sem rede, usa o que foi guardado
+async function comCache(chave, buscar) {
+    if (!navigator.onLine) { const c = await cacheValido(chave); if (c) { marcarDadosSalvos(c.ts); return c.v; } }
+    try { const v = await buscar(); kvSet(chave, { v, ts: Date.now() }); return v; }
+    catch (e) { const c = await cacheValido(chave); if (c) { marcarDadosSalvos(c.ts); return c.v; } throw e; }
+}
+function marcarDadosSalvos(ts) { DADOS_OFF_TS = DADOS_OFF_TS ? Math.min(DADOS_OFF_TS, ts) : ts; atualizarBarras(); }
+
+// acesso: guarda a ultima validacao feita com internet
+async function acessoOffline() { const c = await cacheValido('acesso2027'); return c && c.user ? c : null; }
+async function entrarOffline(ac) {
+    USER = ac.user; TOKEN = null; window.OFFLINE_SESSAO = true;
+    const a = ac.acesso || {};
+    if (a.teste === false) { showDenied('Esta é a tabela de teste da nova política e não está liberada para quem usa o Hub. Continue usando o Hub.'); return; }
+    window.ACESSO_NOME = a.nome || ''; window.ACESSO_TEL = a.telefone || ''; window.ACESSO_ORIGEM = a.origem || '';
+    $('loginOverlay').classList.remove('show');
+    document.body.classList.remove('locked');
+    $('userInfo').textContent = (a.nome || USER.email) + ' · ' + USER.email + ' · modo offline';
+    if (!DADOS_CARREGADOS) { DADOS_CARREGADOS = true; await load(); }
+    atualizarBarras();
+}
+
+// estoque: guarda a ultima consulta de cada item
+let DISP_SALVO = null;
+function dispPersistir(k, r) {
+    if (!DISP_SALVO || !['ok', 'prev', 'sem_prev'].includes(r.tipo)) return;
+    DISP_SALVO[k] = { tipo: r.tipo, iso: r.iso || null, em: r.em || null, ts: Date.now() };
+    clearTimeout(dispPersistir._t);
+    dispPersistir._t = setTimeout(() => kvSet('disp', DISP_SALVO), 800);
+}
+function dispOffline(k) {
+    if (!DISP_SALVO) return null;
+    const ok = x => x && Date.now() - x.ts <= OFF_MS;
+    if (ok(DISP_SALVO[k])) return DISP_SALVO[k];
+    const [cod, q] = k.split('|');
+    for (const kk of Object.keys(DISP_SALVO)) {
+        const [c2, q2] = kk.split('|');
+        if (c2 === cod && Number(q2) >= Number(q) && DISP_SALVO[kk].tipo === 'ok' && ok(DISP_SALVO[kk])) return DISP_SALVO[kk];
+    }
+    return null;
+}
+
+// clientes consultados ou usados nos ultimos 7 dias
+async function clienteGuardar(cnpj, c, form) {
+    const ant = (await kvGet('cli:' + cnpj)) || {};
+    await kvSet('cli:' + cnpj, { c: Object.assign({}, ant.c || {}, c || {}), form: Object.assign({}, ant.form || {}, form || {}), ts: Date.now() });
+}
+
+// ---------- fila de orcamentos feitos sem sinal ----------
+async function rascunhosLer() { return USER ? ((await kvGet('rasc:' + USER.id)) || []) : []; }
+async function rascunhosSalvar(a) { if (USER) await kvSet('rasc:' + USER.id, a); atualizarBarras(); }
+
+async function salvarRascunho(corpo, view) {
+    const rs = await rascunhosLer();
+    const agora = new Date().toISOString();
+    const r = { id: corpo.req_id, criado_em: agora, corpo: Object.assign({}, corpo, { offline: { criado_em: agora, tabela_em: TABELA_ATUALIZADA_EM || null } }), view, estado: 'pendente', erro: null };
+    rs.push(r);
+    await rascunhosSalvar(rs);
+    return r;
+}
+function mostrarRascunhoSalvo(r, aviso) {
+    $('orcOverlay').classList.remove('larga');
+    $('orcTitulo').textContent = 'Orçamento guardado no aparelho';
+    $('orcSub').textContent = r.view.cliente.nome + ' · ' + fmt(r.view.total);
+    $('orcCorpo').innerHTML = '<div class="orc-resumo">📴 ' + esc(aviso || 'Sem conexão com o servidor agora.') + ' O orçamento está salvo neste aparelho e será enviado <b>automaticamente</b> quando o sinal voltar: o sistema cria o número oficial, o link e a venda no ZEN.</div>'
+        + '<div class="orc-pass" style="margin:10px 0">Para o cliente não ficar sem nada em mãos, abra a <b>proposta preliminar</b>: itens, preços e condições combinadas, para mostrar na tela ou salvar em PDF.</div>'
+        + '<div class="orc-acoes" style="justify-content:flex-start;flex-wrap:wrap"><button class="orc-btn prim" onclick="propostaPreliminar(\'' + r.id + '\')">Ver proposta preliminar (PDF)</button><button class="orc-btn" onclick="abrirFila()">Fila de envio</button><button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>';
+}
+
+async function sincronizarRascunhos() {
+    if (_sync || !USER || !navigator.onLine) return;
+    let rs = await rascunhosLer();
+    if (!rs.some(r => r.estado !== 'enviado')) { atualizarBarras(); return; }
+    let session = null;
+    try { session = (await sbc.auth.getSession()).data.session; } catch (e) {}
+    if (!session) { showLogin('Entre com o código enviado ao seu e-mail para enviar os orçamentos guardados neste aparelho.'); return; }
+    USER = session.user; TOKEN = session.access_token; window.OFFLINE_SESSAO = false;
+    _sync = true; atualizarBarras();
+    try {
+        for (const r of rs) {
+            if (r.estado === 'enviado') continue;
+            try {
+                r.resultado = await orcApi(r.corpo);
+                r.estado = 'enviado'; r.erro = null;
+                logUso('orc_criar_offline', { tabela: TID, codigo: r.resultado.codigo, total: r.resultado.total_final });
+            } catch (e) {
+                if (e.rede || e.status === 401 || e.status === 403) break;
+                r.erro = e.message || 'Erro ao enviar';
+            }
+            await rascunhosSalvar(rs);
+        }
+    } finally { _sync = false; await rascunhosSalvar(rs); }
+}
+
+function filaLinks(r) {
+    const j = r.resultado, c = r.view.cliente;
+    const msg = 'Olá! Segue o orçamento ' + j.codigo + ' da Boxer Soldas: ' + j.link;
+    const wa = 'https://wa.me/55' + onlyDig(c.celular) + '?text=' + encodeURIComponent(msg);
+    const mail = 'mailto:' + encodeURIComponent(c.email) + '?subject=' + encodeURIComponent('Orçamento Boxer ' + j.codigo) + '&body=' + encodeURIComponent(msg);
+    return '<div class="orc-link"><input readonly value="' + esc(j.link) + '" onclick="this.select()"><button class="orc-btn sm" onclick="copiarOrc(\'' + j.link + '\', this)">Copiar</button></div>'
+        + '<div class="orc-acoes" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><a class="orc-btn sm prim" href="' + wa + '" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="orc-btn sm" href="' + mail + '">Enviar por e-mail</a></div>';
+}
+async function abrirFila() {
+    const rs = await rascunhosLer();
+    $('orcTitulo').textContent = 'Fila de envio';
+    $('orcSub').textContent = 'Orçamentos feitos sem sinal neste aparelho';
+    $('orcOverlay').classList.add('show'); $('orcOverlay').classList.remove('larga');
+    if (!rs.length) { $('orcCorpo').innerHTML = '<p>Nenhum orçamento na fila.</p><div class="orc-acoes"><button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>'; return; }
+    const cards = rs.map(r => {
+        const v = r.view;
+        let est, acoes = '';
+        if (r.estado === 'enviado') {
+            const j = r.resultado;
+            est = '<div class="orc-resumo">✔ Enviado: <b>' + esc(j.codigo) + '</b>' + (j.zen && j.zen.ok ? ' · venda ' + j.zen.sale_id + ' no ZEN' : (j.zen && j.zen.erro ? '<br>' + esc(j.zen.erro) : '')) + '</div>'
+                + ((j.avisos || []).length ? '<div class="orc-av">' + j.avisos.map(esc).join('<br>') + '</div>' : '') + filaLinks(r);
+        } else {
+            est = r.erro ? '<div class="orc-err" style="display:block">' + esc(r.erro) + ' Descarte e gere de novo corrigindo o dado.</div>' : '<div class="orc-pass">' + (_sync ? 'Enviando…' : (navigator.onLine ? 'Aguardando envio' : 'Aguardando sinal')) + '</div>';
+            acoes = '<div class="orc-acoes" style="justify-content:flex-start;flex-wrap:wrap;margin-top:6px"><button class="orc-btn sm" onclick="propostaPreliminar(\'' + r.id + '\')">Proposta preliminar</button><button class="orc-btn sm" onclick="descartarRascunho(\'' + r.id + '\')">Descartar</button></div>';
+        }
+        return '<div class="orc-card" style="margin-bottom:10px"><div><b>' + esc(v.cliente.nome) + '</b> · ' + fmt(v.total) + '<div class="orc-pass">' + v.itens.length + (v.itens.length > 1 ? ' itens' : ' item') + ' · feito em ' + fmtDH(r.criado_em) + '</div></div>' + est + acoes + '</div>';
+    }).join('');
+    const pend = rs.some(r => r.estado !== 'enviado'), env = rs.some(r => r.estado === 'enviado');
+    $('orcCorpo').innerHTML = cards
+        + '<div class="orc-acoes">' + (pend && navigator.onLine ? '<button class="orc-btn prim" onclick="sincronizarRascunhos().then(abrirFila)">Enviar agora</button>' : '') + (env ? '<button class="orc-btn" onclick="limparEnviados()">Concluir (limpar enviados)</button>' : '') + '<button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>';
+}
+async function descartarRascunho(id) {
+    if (!confirm('Descartar este orçamento guardado no aparelho? Ele não será enviado.')) return;
+    await rascunhosSalvar((await rascunhosLer()).filter(r => r.id !== id));
+    abrirFila();
+}
+async function limparEnviados() { await rascunhosSalvar((await rascunhosLer()).filter(r => r.estado !== 'enviado')); abrirFila(); }
+
+// ---------- proposta preliminar (gerada no aparelho, sem internet) ----------
+function orcDoRascunho(r) {
+    const v = r.view, c = v.cliente;
+    return {
+        encontrado: true, preliminar: true, codigo: 'PRELIMINAR', status: 'enviado', expirado: false, criado_em: r.criado_em,
+        validade_em: new Date(new Date(r.criado_em).getTime() + 7 * 864e5).toISOString(), uf: v.uf,
+        cliente_nome: c.nome, cliente_fantasia: null, cliente_cnpj: c.cnpj, cliente_contato: c.contato, cliente_cidade: c.cidade, cliente_uf: v.uf, cliente_endereco: null,
+        vendedor_nome: v.vendedor.nome, vendedor_empresa: null, vendedor_telefone: v.vendedor.tel, vendedor_email: v.vendedor.email,
+        pagamento_tipo: v.avista ? 'avista' : 'boleto', parcelas: v.parcelas || 1, desconto_vista_pct: v.avista ? (v.descVista || 0) : 0,
+        frete_tipo: null, frete_valor: 0, observacoes: v.obs, total_itens: v.total, total_final: v.total,
+        itens: v.itens.map(i => ({ codigo: i.codigo, modelo: i.modelo, categoria: i.categoria || '', qtd: i.qtd, unit: i.u, unit_tabela: i.ut || i.u, subtotal: i.sub, imagem_url: '', estoque: i.sit === 'ok' ? 'ok' : (i.sit === 'prev' ? 'prev' : 'sem'), previsao: i.iso || null }))
+    };
+}
+async function propostaPreliminar(id) {
+    const r = (await rascunhosLer()).find(x => x.id === id);
+    if (!r) return;
+    try { localStorage.setItem('orc_prelim', JSON.stringify(orcDoRascunho(r))); } catch (e) { alert('Não foi possível abrir a proposta neste aparelho.'); return; }
+    let el = $('prelimView');
+    if (!el) { el = document.createElement('div'); el.id = 'prelimView'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="pl-bar"><span>Proposta preliminar (mesmo modelo do orçamento oficial)</span><button class="orc-btn sm" onclick="fecharPrelim()">Fechar</button></div><iframe id="prelimFrame" title="Proposta preliminar" src="orcamento.html?preliminar=1"></iframe>';
+    el.style.display = 'flex';
+    document.body.classList.add('prelim-open');
+}
+function fecharPrelim() { const el = $('prelimView'); if (el) { el.style.display = 'none'; el.innerHTML = ''; } document.body.classList.remove('prelim-open'); try { localStorage.removeItem('orc_prelim'); } catch (e) {} }
+
+// ---------- barras de aviso (sem sinal / fila / nova versao) ----------
+async function atualizarBarras() {
+    let b = $('offBar');
+    const rs = await rascunhosLer();
+    const pend = rs.filter(r => r.estado !== 'enviado').length, env = rs.length - pend;
+    const off = !navigator.onLine;
+    const p = [];
+    if (off) p.push('📴 <b>Sem sinal.</b> ' + (DADOS_OFF_TS ? 'Usando a tabela salva em ' + fmtDH(DADOS_OFF_TS) + '. ' : '') + 'Os preços valem; o estoque mostra a última consulta. Orçamentos gerados ficam no aparelho e saem sozinhos quando o sinal voltar.');
+    if (pend) p.push('📤 ' + pend + (pend > 1 ? ' orçamentos aguardando envio' : ' orçamento aguardando envio') + (_sync ? ' · enviando…' : ''));
+    if (env) p.push('✔ ' + env + (env > 1 ? ' orçamentos enviados' : ' orçamento enviado'));
+    if (!p.length) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('div'); b.id = 'offBar'; document.body.insertBefore(b, document.body.firstChild); }
+    b.className = off ? 'off' : 'ok';
+    b.innerHTML = '<span>' + p.join(' &nbsp;·&nbsp; ') + '</span>' + ((pend || env) ? '<button class="orc-btn sm" onclick="abrirFila()">Ver fila</button>' : '');
+}
+function mostrarAvisoVersao() {
+    if ($('verBar')) return;
+    const b = document.createElement('div'); b.id = 'verBar';
+    b.innerHTML = '<span>🔄 Há uma nova versão da tabela.</span><button class="orc-btn sm prim" onclick="location.reload()">Atualizar agora</button>';
+    document.body.insertBefore(b, document.body.firstChild);
+}
+async function verificarVersao() {
+    if (APP_BUILD.indexOf('__') === 0 || !navigator.onLine) return;
+    try {
+        const t = await (await fetch('tabela-teste.html?v=' + Date.now(), { cache: 'no-store' })).text();
+        const m = /const APP_BUILD = '(\d+)'/.exec(t);
+        if (m && m[1] !== APP_BUILD) mostrarAvisoVersao();
+    } catch (e) {}
+}
+async function retomarOnline() {
+    DADOS_OFF_TS = null;
+    if (window.OFFLINE_SESSAO) {
+        try { const s = (await sbc.auth.getSession()).data.session; if (s) { USER = s.user; TOKEN = s.access_token; window.OFFLINE_SESSAO = false; } } catch (e) {}
+    }
+    atualizarBarras();
+    await sincronizarRascunhos();
+    checarAtualizacaoTabela();
+    verificarVersao();
+}
+window.addEventListener('online', retomarOnline);
+window.addEventListener('offline', atualizarBarras);
+setInterval(verificarVersao, 600000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarVersao(); });
+setTimeout(verificarVersao, 5000);
+
+// ---------- sem instalacao como app: remove service worker e caches de versoes anteriores ----------
+if ('serviceWorker' in navigator) window.addEventListener('load', () => {
+    navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+    if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(() => {});
+});
+
+function montarViewRascunho(linhas, cliente, meuTel) {
+    const total = Math.round(linhas.reduce((a, l) => a + l.sub, 0) * 100) / 100;
+    const cd = condicoes();
+    return {
+        itens: linhas.map(l => ({ codigo: l.p.codigo, modelo: l.p.modelo, categoria: l.p.cat || '', qtd: l.q, u: l.u, ut: l.ut, sub: l.sub, sit: l.sit.k, iso: l.sit.iso || null })),
+        avista: AVISTA, parcelas: PARC, descVista: condicoes().vista,
+        total, pagamento: AVISTA ? 'À vista (−' + String(cd.vista).replace('.', ',') + '%)' : 'Boleto em ' + PARC + 'x', uf: cState,
+        cliente: { nome: cliente.nome || ('CNPJ/CPF ' + mascCnpj(cliente.cnpj)), cnpj: cliente.cnpj, contato: cliente.contato, email: cliente.email, celular: cliente.celular, cidade: cliente.cidade },
+        vendedor: { nome: window.ACESSO_NOME || (USER && USER.email) || '', tel: meuTel, email: USER ? USER.email : '' },
+        obs: $('orcObs').value.trim()
+    };
+}
+function preencherDoCache(g) {
+    if (!g) return;
+    const c = g.c || {}, f = g.form || {};
+    if (!$('orcNome').value && c.razao_social) $('orcNome').value = c.razao_social;
+    if (!$('orcEmail').value && c.email) $('orcEmail').value = c.email;
+    if (!$('orcContato').value && f.contato) $('orcContato').value = f.contato;
+    if (!$('orcCel').value && f.celular) $('orcCel').value = maskTelStr(f.celular);
+    if (c.cidade) window._orcCidade = c.cidade;
+}
+
+// --- orcamento Boxer: gera o link para o cliente, salva no ZEN e acompanha o aceite (so Revendas) ---
+const HUB_ORC = HUB_API + '/api/push-pedido?target=orcamento';
+async function orcApi(corpo) {
+    if (!navigator.onLine) throw erroRede();
+    let tk = TOKEN;
+    try { const { data: { session } } = await sbc.auth.getSession(); if (session) tk = session.access_token; } catch (e) {}
+    const ctrl = new AbortController(), tm = setTimeout(() => ctrl.abort(), 45000);
+    let r;
+    try { r = await fetch(HUB_ORC, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk }, body: JSON.stringify(Object.assign({ tabela_origem: '2027' }, corpo)), signal: ctrl.signal }); }
+    catch (e) { throw erroRede(e && e.name === 'AbortError'); }
+    finally { clearTimeout(tm); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const er = new Error(j.error || ('Erro ' + r.status)); er.status = r.status; throw er; }
+    return j;
+}
+function fecharOrc() { $('orcOverlay').classList.remove('show', 'larga'); }
+function onlyDig(v) { return String(v || '').replace(/\D/g, ''); }
+function mascCnpj(d) { d = onlyDig(d); return d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : (d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : d); }
+function docValido(v) {
+    const d = onlyDig(v);
+    if (/^(\d)\1+$/.test(d)) return false;
+    const dv = (base, pesos) => { const r = base.split('').reduce((a, n, i) => a + Number(n) * pesos[i], 0) % 11; return r < 2 ? 0 : 11 - r; };
+    if (d.length === 11) return dv(d.slice(0, 9), [10, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[9]) && dv(d.slice(0, 10), [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[10]);
+    if (d.length === 14) return dv(d.slice(0, 12), [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[12]) && dv(d.slice(0, 13), [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(d[13]);
+    return false;
+}
+function orcCnpjInput() {
+    const el = $('orcCnpj'); let d = onlyDig(el.value).slice(0, 14);
+    // ate 11 digitos formata como CPF; a partir do 12o, como CNPJ
+    el.value = d.length <= 11 ? d.replace(/(\d{3})(\d{1,3})?(\d{1,3})?(\d{1,2})?/, (m, a, b, c2, e) => a + (b ? '.' + b : '') + (c2 ? '.' + c2 : '') + (e ? '-' + e : ''))
+        : d.replace(/(\d{2})(\d{3})?(\d{3})?(\d{4})?(\d{1,2})?/, (m, a, b, c2, e, f) => a + (b ? '.' + b : '') + (c2 ? '.' + c2 : '') + (e ? '/' + e : '') + (f ? '-' + f : ''));
+    const info = $('orcDocMsg');
+    if (info) { info.textContent = (d.length === 14 || d.length === 11) && !docValido(d) ? 'CNPJ/CPF inválido: confira os números.' : ''; }
+    if (d.length === 14 && docValido(d)) orcBuscaCnpj();
+}
+function lerTelOrc() { try { return localStorage.getItem('orc_tel') || ''; } catch (e) { return ''; } }
+
+function abrirSolicitarOrc() {
+    $('orcTitulo').textContent = 'Liberação para gerar orçamentos';
+    $('orcSub').textContent = 'Seu e-mail (' + (USER ? USER.email : '') + ') não consta como vendedor no ZEN.';
+    $('orcCorpo').innerHTML = '<p style="font-size:13px;color:#4a5568;margin:0 0 12px">Você pode ver preços e disponibilidade. Para gerar orçamentos, peça a liberação a um administrador:</p>'
+        + '<div class="form-row"><label>Nome</label><input id="soNome" value="' + (window.ACESSO_NOME || '') + '"></div>'
+        + '<div class="form-row"><label>Telefone (DDD + número)</label><input id="soTel" placeholder="(19) 99999-9999"></div>'
+        + '<div class="form-row"><label>Empresa</label><input id="soEmp"></div>'
+        + '<div class="form-row"><label>Mensagem</label><input id="soMsg" placeholder="Opcional"></div>'
+        + '<p id="soRes" style="font-size:13px;margin:8px 0"></p>'
+        + '<div class="form-actions"><button class="btn btn-outline" onclick="fecharOrc()">Fechar</button><button class="btn btn-primary" id="soBtn" onclick="enviarSolicitarOrc()">Solicitar liberação</button></div>';
+    $('orcOverlay').classList.add('show');
+}
+async function enviarSolicitarOrc() {
+    const nome = $('soNome').value.trim(), tel = ($('soTel').value || '').replace(/\D/g, '');
+    if (nome.length < 2) { $('soRes').textContent = 'Informe seu nome.'; return; }
+    if (!telValido(tel)) { $('soRes').textContent = 'Telefone inválido. Use DDD + número.'; return; }
+    $('soBtn').disabled = true;
+    try {
+        const r = await chamarAcesso({ acao: 'solicitar', nome, email: USER.email, telefone: tel, empresa: $('soEmp').value, mensagem: 'Pede liberação para gerar orçamentos (tabela JAN/2027). ' + ($('soMsg').value || ''), website: '' });
+        $('soRes').textContent = (r.status === 'pendente' || r.status === 'ja_liberado') ? 'Sua solicitação já está em análise.' : 'Solicitação enviada. Você receberá um e-mail quando for liberada.';
+    } catch (e) { $('soRes').textContent = 'Não foi possível enviar agora. Tente novamente.'; $('soBtn').disabled = false; }
+}
+function abrirOrcamento() {
+    const itens = itensDoPedido();
+    if (!itens.length) return;
+    if (!window.PODE_ORCAR) return abrirSolicitarOrc();
+    if (!cSeg || !cCls) { alert('Escolha o segmento e a classe antes de gerar o orçamento.'); return; }
+    const r = totalNaClasse(itens, cCls);
+    if (r.sem) { alert('Há ' + r.sem + ' item(ns) sem preço nesta configuração. Remova-os para gerar o orçamento.'); return; }
+    if (ORC_EDIT) return abrirEdicaoOrc();
+    const cd = condicoes();
+    const total = r.t * fatorVista();
+    const pg = AVISTA ? 'À vista (−' + String(cd.vista).replace('.', ',') + '%)' : 'Boleto ' + PARC + 'x';
+    $('orcTitulo').textContent = 'Gerar orçamento para o cliente';
+    $('orcSub').textContent = itens.length + (itens.length > 1 ? ' itens' : ' item') + ' · ' + cState + ' · ' + cSeg + ' · classe ' + cCls;
+    $('orcCorpo').innerHTML =
+        '<div class="orc-resumo"><b>' + fmt(total) + '</b> · ' + pg + ' · validade de 15 dias. O orçamento sai com os preços desta tela; o link é rastreável e o cliente pode aceitar por ele.</div>'
+        + '<h4 class="orc-sec">Itens e estoque</h4><div id="orcItens"></div>'
+        + '<h4 class="orc-sec">Cliente</h4><div class="orc-grid">'
+        + '<div><label>CNPJ / CPF *</label><input id="orcCnpj" inputmode="numeric" placeholder="00.000.000/0000-00" maxlength="18" oninput="orcCnpjInput()" onblur="orcBuscaCnpj()"><div id="orcDocMsg" class="orc-pass" style="color:#991b1b"></div><div id="orcSugClasse" class="orc-pass"></div></div>'
+        + '<div><label>Razão social / nome</label><input id="orcNome" placeholder="preenche sozinho pelo CNPJ (opcional sem internet)"></div>'
+        + '<div><label>Contato (aos cuidados de)</label><input id="orcContato"></div>'
+        + '<div><label>E-mail do cliente *</label><input id="orcEmail" type="email"></div>'
+        + '<div><label>Celular do cliente *</label><input id="orcCel" inputmode="tel" maxlength="15" placeholder="(11) 99999-9999" oninput="maskTel(this)"></div>'
+        + '<div class="full"><label>Observações para o cliente</label><textarea id="orcObs" rows="2" maxlength="1500"></textarea></div>'
+        + '</div>'
+        + '<div class="orc-av" id="orcCliInfo" style="display:none"></div>'
+        + '<h4 class="orc-sec">Seus dados (aparecem no orçamento)</h4><div class="orc-grid">'
+        + '<div><label>Nome</label><input id="orcMeuNome" readonly value="' + esc(window.ACESSO_NOME || (USER && USER.email) || '') + '"></div>'
+        + '<div><label>E-mail</label><input id="orcMeuEmail" readonly value="' + esc(USER ? USER.email : '') + '"></div>'
+        + '<div><label>Telefone / WhatsApp *</label><input id="orcMeuTel" inputmode="tel" maxlength="15" placeholder="(11) 99999-9999" oninput="maskTel(this)" value="' + esc(maskTelStr(window.ACESSO_TEL || lerTelOrc())) + '"></div>'
+        + '</div>'        + '<div class="orc-err" id="orcErr"></div>'
+        + '<div class="orc-acoes"><button class="orc-btn" onclick="fecharOrc()">Cancelar</button><button class="orc-btn prim" id="orcGerarBtn" onclick="enviarOrcamento()">Gerar orçamento e link</button></div>';
+    $('orcOverlay').classList.add('show');
+    ORC_EXCL = new Set();
+    window._consumoMes = null;
+    if (!ORC_EDIT) ORC_PRECO = {};
+    orcIniciarItens();
+    aplicarPre();
+    logUso('orc_abrir', { tabela: TID, itens: itens.length });
+}
+
+// itens do orcamento: estoque de cada item (disponivel / previsao / sem previsao) e totais por situacao
+let ORC_EXCL = new Set(), _orcPoll = null;
+var ORC_PRECO = {};
+function orcParsePreco(t) {
+    t = String(t || '').replace(/[^\d.,]/g, '');
+    if (!t) return null;
+    if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+    else if (!/^\d+\.\d{1,2}$/.test(t)) t = t.replace(/\./g, '');
+    const n = Math.round(parseFloat(t) * 100) / 100;
+    return n > 0 && n < 10000000 ? n : null;
+}
+function orcEditarPreco(cod) {
+    const l = orcLinhas().find(x => x.p.codigo === cod); if (!l) return;
+    const td = $('orcPr_' + cod); if (!td) return;
+    td.innerHTML = '<input class="orc-preco-in" inputmode="decimal" value="' + String(l.u.toFixed(2)).replace('.', ',') + '" style="width:100px;text-align:right;padding:4px 6px;font-size:13px" onkeydown="if(event.key===\'Enter\')this.blur();if(event.key===\'Escape\'){this.dataset.x=1;this.blur();}" onblur="orcConfirmarPreco(\'' + cod + '\', this)">';
+    const i = td.querySelector('input'); i.focus(); i.select();
+}
+function orcConfirmarPreco(cod, el) {
+    if (!el.dataset.x) {
+        const n = orcParsePreco(el.value);
+        const l = orcLinhas().find(x => x.p.codigo === cod);
+        if (n === null || (l && Math.abs(n - l.uBase) < 0.005)) delete ORC_PRECO[cod]; else ORC_PRECO[cod] = n;
+    }
+    orcRenderItens();
+}
+function orcRestaurarPreco(cod) { delete ORC_PRECO[cod]; orcRenderItens(); }
+function orcSituacao(codigo, q) {
+    const r = DISP[dispKey(codigo, q)];
+    if (!r || r.tipo === 'carregando') return { k: 'carregando' };
+    if (r.tipo === 'ok') return { k: 'ok' };
+    if (r.tipo === 'prev') return { k: 'prev', iso: r.iso };
+    if (r.tipo === 'sem_prev') return { k: 'sem' };
+    return { k: 'sem_info' };
+}
+function orcLinhas() {
+    const f = fatorVista();
+    return itensDoPedido().map(({ p, q }) => {
+        const ut = Math.round((precoUnitCls(p, cCls) || 0) * 100) / 100;
+        const uBase = Math.round(ut * f * 100) / 100;
+        const man = ORC_PRECO[p.codigo] > 0;
+        const u = man ? ORC_PRECO[p.codigo] : uBase;
+        return { p, q, ut, u, uBase, man, sub: Math.round(u * q * 100) / 100, sit: orcSituacao(p.codigo, q) };
+    });
+}
+function orcIniciarItens() {
+    orcLinhas().forEach(l => pedirDisp(l.p.codigo, l.q));
+    orcRenderItens();
+    clearInterval(_orcPoll);
+    _orcPoll = setInterval(() => {
+        if (!$('orcItens') || !$('orcOverlay').classList.contains('show')) { clearInterval(_orcPoll); return; }
+        orcRenderItens();
+        if (!orcLinhas().some(l => l.sit.k === 'carregando')) clearInterval(_orcPoll);
+    }, 700);
+}
+function orcAlternarItem(cod, marcado) { if (marcado) ORC_EXCL.delete(cod); else ORC_EXCL.add(cod); orcRenderItens(); }
+function orcRenderItens() {
+    const el = $('orcItens'); if (!el) return;
+    if (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains('orc-preco-in')) return;
+    const L = orcLinhas();
+    const tot = { ok: 0, prev: 0, sem: 0 }; let un = 0, semAlgum = false;
+    const rows = L.map(l => {
+        const inc = !ORC_EXCL.has(l.p.codigo);
+        const k = l.sit.k;
+        const rotulo = k === 'ok' ? '<span class="disp ok">✓ Disponível</span>'
+            : k === 'prev' ? '<span class="disp prev">Previsão: ' + fmtData(l.sit.iso) + '</span>'
+            : k === 'sem' ? '<span class="disp no">Sem previsão</span>'
+            : k === 'sem_info' ? '<span class="disp muted">Estoque não consultado</span>' : '<span class="disp muted">Consultando…</span>';
+        if (inc) { const g = k === 'ok' ? 'ok' : (k === 'prev' ? 'prev' : 'sem'); tot[g] += l.sub; un += l.q; if (g === 'sem') semAlgum = true; }
+        const alerta = (k === 'sem' || k === 'sem_info') ? '<div class="orc-pass" style="color:#9a3412">' + (k === 'sem' ? 'Sem previsão de chegada: o prazo fica a confirmar. ' : '') + 'Marque se quer incluir este item mesmo assim.</div>' : '';
+        const ex = excedenteFront(l.p, l.q);
+        const tetoNota = ex ? '<div class="orc-pass" style="color:#9a3412">Acima do teto mensal (' + ex.teto + '/mês' + (ex.acum ? ', já ' + ex.acum + ' no mês' : '') + '): o faturamento de ' + ex.exc + ' un. depende de liberação do gerente.</div>' : '';
+        return '<tr class="lin"' + (inc ? '' : ' style="opacity:.45"') + '><td><label style="display:flex;gap:8px;align-items:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:#1a202c;margin:0"><input type="checkbox" style="width:auto;margin-top:3px" ' + (inc ? 'checked' : '') + ' onchange="orcAlternarItem(\'' + l.p.codigo + '\', this.checked)"><span><b>' + esc(l.p.modelo) + '</b><br><span class="orc-pass">Cód. ' + esc(l.p.codigo) + '</span></span></label>' + alerta + tetoNota + '</td><td>' + rotulo + '</td><td style="text-align:right">' + l.q + '</td><td id="orcPr_' + l.p.codigo + '" style="text-align:right;white-space:nowrap"><span onclick="orcEditarPreco(\'' + l.p.codigo + '\')" title="Clique para ajustar o preço deste item" style="cursor:pointer;border-bottom:1px dotted #a0aec0">' + fmt(l.u) + '</span>' + (l.man ? '<br><span class="orc-pass" style="font-size:11px">tabela ' + fmt(l.uBase) + ' · <a href="javascript:void(0)" onclick="orcRestaurarPreco(\'' + l.p.codigo + '\')" style="color:#718096">restaurar</a></span>' : '') + '</td><td style="text-align:right;white-space:nowrap">' + fmt(l.sub) + '</td></tr>';
+    }).join('');
+    const geral = tot.ok + tot.prev + tot.sem;
+    const linha = (rot, v, forte) => (v > 0 || forte) ? '<tr><td colspan="4" style="text-align:right;' + (forte ? 'font-weight:700;' : '') + '">' + rot + '</td><td style="text-align:right;white-space:nowrap;' + (forte ? 'font-weight:700;color:#1d327b' : '') + '">' + fmt(v) + '</td></tr>' : '';
+    el.innerHTML = '<table class="orc-lista"><thead><tr><th>Produto</th><th>Estoque</th><th style="text-align:right">Qtd</th><th style="text-align:right">Unitário</th><th style="text-align:right">Total</th></tr></thead><tbody>' + rows
+        + '<tr><td colspan="2" style="text-align:right"><b>Unidades</b></td><td style="text-align:right"><b>' + un + '</b></td><td colspan="2"></td></tr>'
+        + linha('Itens disponíveis', tot.ok) + linha('Itens com previsão', tot.prev) + linha('Itens sem previsão', tot.sem) + linha('Total geral', geral, true)
+        + '</tbody></table>' + (semAlgum ? '<div class="orc-av">Há item sem previsão de estoque incluído. O cliente verá que o prazo desse item é a confirmar.</div>' : '');
+}
+async function orcBuscaCnpj() {
+    const d = onlyDig($('orcCnpj').value);
+    if (!docValido(d)) return;
+    $('orcCnpj').value = mascCnpj(d);
+    const info = $('orcCliInfo');
+    try {
+        window._orcEnd = '';
+        const c = await orcApi({ acao: 'cliente', cnpj: d });
+        mostrarSugestaoClasse(c.ultimo);
+        window._consumoMes = c.consumo_mes || {};
+        if ($('orcItens')) orcRenderItens();
+        const canalSeg = { varejo: 'Física', hibrido: 'Híbrido', ecommerce: 'Ecommerce' }[String(c.canal || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+        const elSug = $('orcSugClasse');
+        if (elSug && canalSeg && cSeg !== 'BMax' && canalSeg !== cSeg) elSug.innerHTML += '<div style="color:#9a3412;margin-top:4px">O cadastro deste cliente indica <b>' + canalSeg + '</b>, mas você está no segmento <b>' + esc(cSeg) + '</b>. A troca de segmento depende de aprovação do gerente comercial.</div>';
+        if (!c.encontrado) {
+            const pb = c.publico;
+            if (pb) {
+                if (!$('orcNome').value) $('orcNome').value = pb.razao_social || '';
+                if (!$('orcEmail').value && pb.email) $('orcEmail').value = String(pb.email).toLowerCase();
+                window._orcCidade = pb.cidade || ''; window._orcEnd = pb.endereco || '';
+                preencherDoCache(await kvGet('cli:' + d));
+            }
+            info.style.display = 'block';
+            info.textContent = (pb ? 'Dados preenchidos pela Receita Federal' + (pb.situacao && !/ativa/i.test(pb.situacao) ? ' (situação cadastral: ' + pb.situacao + ')' : '') + '. ' : '') + 'Cliente ainda não está no cadastro do ZEN: o orçamento é gerado, e a venda no ZEN é criada sozinha quando o cadastro existir.';
+            return;
+        }
+        if (!$('orcNome').value) $('orcNome').value = c.razao_social || '';
+                if (!$('orcEmail').value) $('orcEmail').value = c.email || '';
+        window._orcCidade = c.cidade || '';
+        await clienteGuardar(d, c);
+        preencherDoCache(await kvGet('cli:' + d));
+        info.style.display = c.bloqueado ? 'block' : 'none';
+        if (c.bloqueado) info.textContent = 'Atenção: este cliente consta como bloqueado no ZEN.';
+    } catch (e) {
+        const g = await cacheValido('cli:' + d);
+        info.style.display = 'block';
+        if (g) { preencherDoCache(g); info.textContent = 'Sem sinal: dados do último cadastro consultado por você (' + fmtDH(g.ts) + '). Confira se estão certos.'; }
+        else if (e.rede) info.textContent = 'Sem sinal: preencha os dados do cliente à mão. Quando o orçamento for enviado, o sistema procura o cadastro no ZEN sozinho.';
+        else info.style.display = 'none';
+    }
+}
+
+async function enviarOrcamento() {
+    const err = $('orcErr'); err.style.display = 'none';
+    const cliente = { cnpj: onlyDig($('orcCnpj').value), nome: $('orcNome').value.trim(), contato: $('orcContato').value.trim(), email: $('orcEmail').value.trim(), celular: $('orcCel').value, uf: cState, cidade: window._orcCidade || '', endereco: window._orcEnd || '' };
+    const falha = m => { err.textContent = m; err.style.display = 'block'; };
+    if (!docValido(cliente.cnpj)) return falha('CNPJ/CPF do cliente inválido. Confira os números: ele é usado para cadastrar o cliente no ZEN.');
+    if (!cliente.nome && navigator.onLine) return falha('Informe a razão social ou o nome do cliente.');
+    if (!/^\S+@\S+\.\S+$/.test(cliente.email)) return falha('Informe um e-mail válido do cliente.');
+    if (!telValido(cliente.celular)) return falha('Celular do cliente inválido. Use DDD + número, por exemplo (19) 99999-9999.');
+    if (!orcLinhas().some(l => !ORC_EXCL.has(l.p.codigo))) return falha('Marque ao menos um item para o orçamento.');
+    const meuTel = onlyDig($('orcMeuTel').value);
+    if (!telValido(meuTel)) return falha('Seu telefone/WhatsApp está inválido. Use DDD + número, por exemplo (19) 99999-9999: ele aparece no orçamento para o cliente falar com você.');
+    try { localStorage.setItem('orc_tel', meuTel); } catch (e) {}
+    if (meuTel !== onlyDig(window.ACESSO_TEL) && window.ACESSO_ORIGEM === 'tabela_usuarios') { sbc.rpc('tabela_salvar_telefone', { p_tel: meuTel }).then(() => { window.ACESSO_TEL = meuTel; }); }
+    const btn = $('orcGerarBtn'); btn.disabled = true; btn.textContent = 'Gerando…';
+    const linhasSel = orcLinhas().filter(l => !ORC_EXCL.has(l.p.codigo));
+    const corpo = {
+        acao: 'criar', req_id: novoId(), tabela: TID, uf: cState, segmento: cSeg, classe: cCls,
+        itens: linhasSel.map(l => ({ codigo: l.p.codigo, qtd: l.q, disp: l.sit.k === 'carregando' ? 'sem_info' : l.sit.k, previsao: l.sit.iso || null, preco: l.u, manual: !!l.man })),
+        pagamento: { tipo: AVISTA ? 'avista' : 'boleto', parcelas: PARC },
+        cliente, observacoes: $('orcObs').value.trim(), vendedor: { telefone: meuTel }
+    };
+    const guardarCli = () => clienteGuardar(cliente.cnpj, { razao_social: cliente.nome, email: cliente.email, cidade: cliente.cidade }, { contato: cliente.contato, celular: cliente.celular });
+    try {
+        const j = await orcApi(corpo);
+        logUso('orc_criar', { tabela: TID, codigo: j.codigo, total: j.total_final });
+        guardarCli();
+        mostrarOrcCriado(j, cliente);
+    } catch (e) {
+        if (e.rede) {
+            guardarCli();
+            mostrarRascunhoSalvo(await salvarRascunho(corpo, montarViewRascunho(linhasSel, cliente, meuTel)), e.message);
+            return;
+        }
+        btn.disabled = false; btn.textContent = 'Gerar orçamento e link';
+        falha(e.message || 'Não foi possível gerar o orçamento agora.');
+    }
+}
+
+function mostrarOrcCriado(j, cliente) {
+    $('orcTitulo').textContent = 'Orçamento ' + j.codigo + ' gerado';
+    $('orcSub').textContent = 'Válido até ' + new Date(j.validade_em).toLocaleDateString('pt-BR') + ' · ' + fmt(j.total_final);
+    const msg = 'Olá! Segue o orçamento ' + j.codigo + ' da Boxer Soldas: ' + j.link;
+    const wa = 'https://wa.me/55' + onlyDig(cliente.celular) + '?text=' + encodeURIComponent(msg);
+    const mail = 'mailto:' + encodeURIComponent(cliente.email) + '?subject=' + encodeURIComponent('Orçamento Boxer ' + j.codigo) + '&body=' + encodeURIComponent(msg);
+    const zen = j.zen && j.zen.ok
+        ? '<div class="orc-resumo">✔ Salvo no ZEN como orçamento (venda nº <b>' + j.zen.sale_id + '</b>, ainda fora da fila do time).</div>'
+        : '<div class="orc-av">⚠ ' + esc(j.zen && j.zen.erro || 'Não foi possível salvar no ZEN.') + '</div>';
+    const av = (j.avisos || []).length ? '<div class="orc-av"><b>Pontos de atenção:</b><br>' + j.avisos.map(esc).join('<br>') + '</div>' : '';
+    $('orcCorpo').innerHTML = zen + av
+        + '<label>Link do orçamento (válido por 15 dias)</label>'
+        + '<div class="orc-link"><input id="orcLinkIn" readonly value="' + j.link + '" onclick="this.select()"><button class="orc-btn" onclick="copiarOrc(\'' + j.link + '\', this)">Copiar</button></div>'
+        + '<div class="orc-acoes" style="justify-content:flex-start;flex-wrap:wrap"><a class="orc-btn prim" href="' + wa + '" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="orc-btn" href="' + mail + '">Enviar por e-mail</a><a class="orc-btn" href="' + j.link + '" target="_blank" rel="noopener">Ver como o cliente</a><a class="orc-btn" href="' + j.link + '&pdf=1" target="_blank" rel="noopener">Baixar PDF</a></div>'
+        + '<div class="orc-pass" style="margin-top:14px">Quando o cliente aceitar, você recebe um e-mail e confirma em <b>Meus orçamentos</b>. Só então o pedido avança no ZEN para WEB Pronta entrega.</div>'
+        + '<div class="orc-acoes"><button class="orc-btn" onclick="abrirMeusOrc()">Meus orçamentos</button><button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>';
+}
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function copiarOrc(txt, btn) {
+    const ok = () => { const t = btn.textContent; btn.textContent = 'Copiado ✓'; setTimeout(() => { btn.textContent = t; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok, () => { const i = $('orcLinkIn'); if (i) { i.select(); document.execCommand('copy'); ok(); } });
+    else { const i = $('orcLinkIn'); if (i) { i.select(); document.execCommand('copy'); ok(); } }
+}
+
+const ORC_ST = { enviado: ['Enviado', ''], visualizado: ['Visto pelo cliente', 'azul'], aceito_cliente: ['Aceito pelo cliente', 'laranja'], aprovado: ['No ZEN', 'verde'], cancelado: ['Cancelado', 'verm'], erro: ['Erro', 'verm'] };
+// ---------- edicao de orcamento pela tabela ----------
+let ORC_EDIT = null;
+function editarOrcNaTabela(id) {
+    const o = (window._ORC || {})[id];
+    if (!o) return;
+    if (TID !== 1) { alert('A edição de orçamentos é feita na tabela de Revendas.'); return; }
+    const itens = o.itens_edicao || [];
+    const faltam = itens.filter(i => !PBY[i.codigo]).map(i => i.codigo);
+    limparSelecao();
+    if (o.uf && ST.some(s => s.uf === o.uf)) { cState = o.uf; $('selState').value = o.uf; }
+    if (o.segmento && SEG.includes(o.segmento)) cSeg = o.segmento;
+    if (o.classe && CLS.includes(Number(o.classe))) cCls = Number(o.classe);
+    AVISTA = o.pagamento_tipo === 'avista'; PARC = o.parcelas || 1;
+    itens.forEach(i => { if (PBY[i.codigo]) { QTD[i.codigo] = i.qtd; if (i.preco > 0) ORC_PRECO[i.codigo] = i.preco; } });
+    ORC_EDIT = { id: o.id, codigo: o.codigo, cliente: o.cliente_nome, status: o.status, obs: o.observacoes || '', cel: o.cliente_celular || '', email: o.cliente_email || '' };
+    logUso('orc_editar_abrir', { tabela: TID, codigo: o.codigo });
+    fecharOrc();
+    updBtns(); render(); atualizarTodasDisponibilidades(); updateBar();
+    mostrarBannerEdicao();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (faltam.length) alert('Estes itens do orçamento não existem mais na tabela e ficaram de fora: ' + faltam.join(', '));
+}
+function mostrarBannerEdicao() {
+    let b = $('orcEditBar');
+    if (!ORC_EDIT) { if (b) b.remove(); $('btnOrc').textContent = '📄 Gerar orçamento'; return; }
+    if (!b) { b = document.createElement('div'); b.id = 'orcEditBar'; document.body.appendChild(b); }
+    b.innerHTML = '<span>✏️ Editando <b>' + esc(ORC_EDIT.codigo) + '</b> · ' + esc(ORC_EDIT.cliente) + '. Ajuste itens, quantidades, classe ou pagamento na tabela e depois salve.</span>'
+        + '<span class="ebtn"><button class="orc-btn prim sm" onclick="abrirOrcamento()">Salvar alterações</button><button class="orc-btn sm" onclick="descartarEdicaoOrc()">Descartar edição</button></span>';
+    $('btnOrc').textContent = '💾 Salvar alterações';
+}
+function descartarEdicaoOrc() {
+    if (!confirm('Descartar a edição? O orçamento ' + ORC_EDIT.codigo + ' continua como estava.')) return;
+    ORC_EDIT = null; mostrarBannerEdicao(); limparSelecao();
+    abrirMeusOrc();
+}
+function abrirEdicaoOrc() {
+    const itens = itensDoPedido();
+    const r = totalNaClasse(itens, cCls);
+    const cd = condicoes();
+    const pg = AVISTA ? 'À vista (−' + String(cd.vista).replace('.', ',') + '%)' : 'Boleto em ' + PARC + 'x';
+    const total = r.t * fatorVista();
+    const contatoOk = telValido(ORC_EDIT.cel) && /^\S+@\S+\.\S+$/.test(ORC_EDIT.email);
+    $('orcTitulo').textContent = 'Salvar alterações em ' + ORC_EDIT.codigo;
+    $('orcSub').textContent = ORC_EDIT.cliente + ' · ' + itens.length + (itens.length > 1 ? ' itens' : ' item') + ' · ' + cState + ' · ' + cSeg + ' · classe ' + cCls;
+    $('orcCorpo').innerHTML =
+        '<div class="orc-resumo"><b>' + fmt(total) + '</b> · ' + pg + '. Os preços são recalculados com a tabela de hoje e a validade volta a 15 dias. O link continua o mesmo e a venda no ZEN é atualizada.'
+        + (ORC_EDIT.status === 'aceito_cliente' ? '<br><b>O cliente já tinha aceitado: ele vai precisar aceitar de novo.</b>' : '') + '</div>'
+        + '<h4 class="orc-sec">Itens e estoque</h4><div id="orcItens"></div>'
+        + '<h4 class="orc-sec">Observações para o cliente</h4><textarea id="orcObs" rows="2" maxlength="1500" style="width:100%;font-family:Outfit;font-size:14px;padding:10px;border:1px solid #c3cfe2;border-radius:8px">' + esc(ORC_EDIT.obs) + '</textarea>'
+        + (contatoOk ? '' : '<h4 class="orc-sec">Corrija o contato do cliente</h4><div class="orc-av">Este orçamento foi criado com um contato incompleto. Ajuste abaixo para poder salvar.</div><div class="orc-filtros" style="grid-template-columns:1fr 1fr"><input id="orcEdCel" inputmode="tel" maxlength="15" placeholder="(11) 99999-9999" oninput="maskTel(this)" value="' + esc(maskTelStr(ORC_EDIT.cel)) + '"><input id="orcEdEmail" type="email" placeholder="E-mail do cliente" value="' + esc(ORC_EDIT.email) + '"></div>')
+        + '<div class="orc-err" id="orcErr"></div>'
+        + '<div class="orc-acoes"><button class="orc-btn" onclick="fecharOrc()">Voltar à tabela</button><button class="orc-btn prim" id="orcGerarBtn" onclick="enviarEdicaoOrc()">Salvar alterações</button></div>';
+    $('orcOverlay').classList.add('show');
+    ORC_EXCL = new Set();
+    orcIniciarItens();
+    logUso('orc_editar_revisar', { tabela: TID, codigo: ORC_EDIT.codigo, itens: itens.length });
+}
+async function enviarEdicaoOrc() {
+    const err = $('orcErr'); err.style.display = 'none';
+    const falha = m => { err.textContent = m; err.style.display = 'block'; };
+    if (!orcLinhas().some(l => !ORC_EXCL.has(l.p.codigo))) return falha('Marque ao menos um item para o orçamento.');
+    const cel = $('orcEdCel') ? $('orcEdCel').value.trim() : ORC_EDIT.cel, email = $('orcEdEmail') ? $('orcEdEmail').value.trim() : ORC_EDIT.email;
+    if (!telValido(cel)) return falha('Celular do cliente inválido: use DDD + número, ex.: (19) 99999-9999.');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return falha('E-mail do cliente inválido.');
+    const btn = $('orcGerarBtn'); btn.disabled = true; btn.textContent = 'Salvando…';
+    try {
+        const j = await orcApi({
+            acao: 'editar', celular: cel, email, id: ORC_EDIT.id, uf: cState, segmento: cSeg, classe: cCls,
+            itens: orcLinhas().filter(l => !ORC_EXCL.has(l.p.codigo)).map(l => Object.assign({ codigo: l.p.codigo, qtd: l.q, disp: l.sit.k === 'carregando' ? 'sem_info' : l.sit.k, previsao: l.sit.iso || null }, l.man ? { preco: l.u } : {})),
+            pagamento: { tipo: AVISTA ? 'avista' : 'boleto', parcelas: PARC },
+            observacoes: $('orcObs').value.trim()
+        });
+        logUso('orc_editar_salvar', { tabela: TID, codigo: j.codigo, total: j.total_final });
+        ORC_EDIT = null; mostrarBannerEdicao(); limparSelecao();
+        const zen = j.zen && j.zen.ok
+            ? '<div class="orc-resumo">✔ Venda nº <b>' + j.zen.sale_id + '</b> atualizada no ZEN.</div>'
+            : '<div class="orc-av">⚠ ' + esc(j.zen && j.zen.erro || 'Não foi possível atualizar o ZEN.') + '</div>';
+        const av = (j.avisos || []).length ? '<div class="orc-av"><b>Pontos de atenção:</b><br>' + j.avisos.map(esc).join('<br>') + '</div>' : '';
+        $('orcTitulo').textContent = 'Orçamento ' + j.codigo + ' atualizado';
+        $('orcSub').textContent = 'Válido até ' + new Date(j.validade_em).toLocaleDateString('pt-BR') + ' · ' + fmt(j.total_final);
+        $('orcCorpo').innerHTML = zen + av
+            + (j.reaceite ? '<div class="orc-av">O cliente precisa aceitar novamente pelo link.</div>' : '')
+            + '<label>Link do orçamento (o mesmo de antes)</label>'
+            + '<div class="orc-link"><input id="orcLinkIn" readonly value="' + j.link + '" onclick="this.select()"><button class="orc-btn" onclick="copiarOrc(\'' + j.link + '\', this)">Copiar</button></div>'
+            + '<div class="orc-acoes"><button class="orc-btn" onclick="abrirMeusOrc()">Meus orçamentos</button><button class="orc-btn" onclick="fecharOrc()">Fechar</button></div>';
+    } catch (e) {
+        btn.disabled = false; btn.textContent = 'Salvar alterações';
+        falha(e.message || 'Não foi possível salvar agora.');
+    }
+}
+
+let ORC_FILTRO = { q: '', st: 'abertos', cli: '' };
+const ORC_GRUPOS = {
+    abertos: o => !o.arquivado && ['enviado', 'visualizado', 'aceito_cliente'].includes(o.status) && !o.expirado,
+    confirmar: o => !o.arquivado && o.status === 'aceito_cliente',
+    aprovados: o => !o.arquivado && o.status === 'aprovado',
+    encerrados: o => !o.arquivado && (o.status === 'cancelado' || o.expirado),
+    acompanhar: o => !o.arquivado && !!orcAcompanhar(o),
+    arquivados: o => !!o.arquivado,
+    todos: o => !o.arquivado
+};
+async function abrirMeusOrc() {
+    $('orcTitulo').textContent = 'Meus orçamentos';
+    $('orcSub').textContent = 'Acompanhe o aceite do cliente e confirme o pedido no ZEN';
+    $('orcCorpo').innerHTML = '<p>Carregando…</p>';
+    $('orcOverlay').classList.add('show');
+    $('orcOverlay').classList.remove('larga');
+    logUso('orc_listar', { tabela: TID });
+    try {
+        let j;
+        try { j = await orcApi({ acao: 'listar' }); kvSet('orcl:' + USER.id, { v: j, ts: Date.now() }); }
+        catch (e) {
+            const c = e.rede ? await cacheValido('orcl:' + USER.id) : null;
+            if (!c) throw e;
+            j = Object.assign({}, c.v, { aviso_sync: 'Sem sinal: esta é a lista de ' + fmtDH(c.ts) + '. Editar, aprovar e cancelar precisam de internet.' });
+        }
+        const L = j.orcamentos || [];
+        window._ORC = {}; L.forEach(o => { window._ORC[o.id] = o; });
+        window._ORCL = L;
+        let tetoHtml = '';
+        if (String(window.ACESSO_ROLE || '').toLowerCase() === 'admin') {
+            try {
+                const pj = await orcApi({ acao: 'pendentes_teto' });
+                const pend = pj.pendentes || [];
+                if (pend.length) tetoHtml = '<div class="orc-av" style="margin-bottom:12px"><b>⏳ ' + pend.length + (pend.length > 1 ? ' pedidos aguardam' : ' pedido aguarda') + ' a sua liberação (teto mensal)</b>'
+                    + pend.map(x => '<div class="rp-item" style="margin-top:8px"><div class="rp-inf"><div class="c-cli">' + esc(x.codigo) + ' · ' + esc(x.cliente_nome) + '</div><div class="orc-pass">' + esc(x.vendedor_nome || '') + ' · ' + esc(x.segmento) + ' classe ' + x.classe + ' · ' + fmt(x.total_final) + '</div><div class="orc-pass">' + (x.teto_excedido || []).map(e => esc(e.modelo) + ': teto ' + e.teto + ', excedente ' + e.excedente).join(' · ') + '</div></div><button class="orc-btn prim" onclick="liberarTetoOrc(\'' + x.id + '\', this)">Liberar faturamento</button></div>').join('') + '</div>';
+            } catch (e) { /* sem a lista de liberacoes agora */ }
+        }
+        const nAc = L.filter(o => !o.arquivado && orcAcompanhar(o)).length;
+        const acHtml = nAc ? '<div class="orc-av" style="margin-bottom:10px">⏰ ' + nAc + (nAc > 1 ? ' orçamentos pedem' : ' orçamento pede') + ' acompanhamento. <button class="orc-btn sm" onclick="filtrarAcompanhar()">Ver</button></div>' : '';
+        const nFila = (await rascunhosLer()).filter(r => r.estado !== 'enviado').length;
+        const filaHtml = nFila ? '<div class="orc-av" style="margin-bottom:10px">📤 ' + nFila + (nFila > 1 ? ' orçamentos feitos sem sinal aguardam' : ' orçamento feito sem sinal aguarda') + ' envio. <button class="orc-btn sm" onclick="abrirFila()">Ver fila</button></div>' : '';
+        if (!L.length) { $('orcCorpo').innerHTML = tetoHtml + filaHtml + '<p>Você ainda não gerou orçamentos.</p>'; return; }
+        $('orcOverlay').classList.add('larga');
+        const clientes = [...new Set(L.map(o => o.cliente_nome))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        $('orcCorpo').innerHTML = tetoHtml + filaHtml + acHtml + (j.aviso_sync ? '<div class="orc-pass" style="color:#9a3412;margin-bottom:8px">' + esc(j.aviso_sync) + '</div>' : '')
+            + '<div class="orc-filtros">'
+            + '<input id="orcFQ" type="search" placeholder="Buscar por nº do orçamento, nº do pedido ZEN, cliente ou produto" oninput="orcFiltrar()" value="' + esc(ORC_FILTRO.q) + '">'
+            + '<select id="orcFSt" onchange="orcFiltrar()">'
+            + [['abertos', 'Sem aprovação (em aberto)'], ['confirmar', 'Cliente aceitou: falta minha confirmação'], ['acompanhar', '⏰ Pedem acompanhamento'], ['aprovados', 'Aprovados (pedido no ZEN)'], ['encerrados', 'Cancelados e expirados'], ['arquivados', 'Arquivados'], ['todos', 'Todos (menos arquivados)']].map(x => '<option value="' + x[0] + '"' + (ORC_FILTRO.st === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('')
+            + '</select>'
+            + '<select id="orcFCli" onchange="orcFiltrar()"><option value="">Todos os clientes</option>' + clientes.map(c => '<option value="' + esc(c) + '"' + (ORC_FILTRO.cli === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>'
+            + '</div><div class="orc-pass" id="orcFCont" style="margin:2px 0 12px"></div><div id="orcLista"></div>';
+        orcFiltrar();
+    } catch (e) {
+        $('orcCorpo').innerHTML = '<p>Não foi possível carregar seus orçamentos agora. ' + esc(e.message) + '</p>';
+    }
+}
+function orcFiltrar() {
+    ORC_FILTRO = { q: $('orcFQ').value.trim(), st: $('orcFSt').value, cli: $('orcFCli').value };
+    const q = ORC_FILTRO.q.toLowerCase(), qd = q.replace(/\D/g, '');
+    const L = (window._ORCL || []).filter(o => {
+        if (ORC_FILTRO.q) {
+            // buscando por algo especifico, procura em todos (inclusive arquivados)
+            const alvo = (o.codigo + ' ' + (o.zen_sale_id || '') + ' ' + o.cliente_nome + ' ' + (o.cliente_cnpj || '') + ' ' + (o.itens_resumo || []).join(' ')).toLowerCase();
+            if (!(alvo.includes(q) || (qd.length >= 3 && String(o.codigo).replace(/\D/g, '').replace(/^0+/, '') === qd.replace(/^0+/, '')))) return false;
+        } else if (!ORC_GRUPOS[ORC_FILTRO.st](o)) return false;
+        if (ORC_FILTRO.cli && o.cliente_nome !== ORC_FILTRO.cli) return false;
+        return true;
+    });
+    $('orcFCont').textContent = L.length + (L.length === 1 ? ' orçamento' : ' orçamentos');
+    $('orcLista').innerHTML = L.length ? '<div class="orc-cards">' + L.map(orcCard).join('') + '</div>' : '<p style="padding:24px 4px;color:#718096">Nenhum orçamento neste filtro.</p>';
+}
+function orcCard(o) {
+    const fdh = d => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const aberto = ['enviado', 'visualizado', 'aceito_cliente'].includes(o.status);
+    let st = ORC_ST[o.status] || [o.status, ''];
+    if (o.expirado) st = ['Expirado', 'verm'];
+    if (o.status === 'cancelado') st = ['Cancelado ' + ({ cliente: 'pelo cliente', representante: 'por você', zen: 'no ZEN' }[o.cancelado_por] || ''), 'verm'];
+    const vis = o.visualizacoes ? 'Aberto ' + o.visualizacoes + 'x pelo cliente' + (o.ultima_visualizacao_em ? ' · último acesso ' + fdh(o.ultima_visualizacao_em) : '') : 'Cliente ainda não abriu o link';
+    const aceite = o.aceito_em ? 'Aceito pelo cliente em ' + fdh(o.aceito_em) + (o.aceito_nome ? ' (' + esc(o.aceito_nome) + ')' : '') : '';
+    const zenLink = o.zen_sale_id && o.status !== 'cancelado' ? '<a class="orc-zenlink" href="' + ZEN_URL_VENDA + o.zen_sale_id + '" target="_blank" rel="noopener" title="Abrir no ZEN">' + (o.status === 'aprovado' ? 'Pedido' : 'Venda') + ' ZEN nº ' + o.zen_sale_id + ' ↗</a>' : '';
+    const zenTxt = o.zen_etapa ? '<div class="orc-pass">No ZEN: ' + esc(o.zen_etapa) + '</div>' : (o.zen_status === 'sem_cliente_zen' ? '<div class="orc-pass">Aguardando cadastro do cliente no ZEN (a venda é criada sozinha)</div>' : (!o.zen_sale_id ? '<div class="orc-pass">Sem venda no ZEN</div>' : ''));
+    const err = o.zen_erro && o.status !== 'aprovado' ? '<div class="orc-pass" style="color:#991b1b">' + esc(o.zen_erro) + '</div>' : '';
+    let acoes = '<div class="orc-acoes-lin"><button class="orc-btn" onclick="copiarOrc(\'' + o.link + '\', this)">Copiar link</button><a class="orc-btn" href="' + o.link + '" target="_blank" rel="noopener">Ver como cliente</a><a class="orc-btn" href="' + o.link + '&pdf=1" target="_blank" rel="noopener">PDF</a></div>';
+    if (aberto) acoes += '<button class="orc-btn" onclick="editarOrcNaTabela(\'' + o.id + '\')" title="Carrega este orçamento na tabela para você trocar itens, quantidades, classe ou pagamento">Editar na tabela</button>';
+    if (o.zen_sale_id && aberto) acoes += '<button class="orc-btn" onclick="abrirNoZen(' + o.zen_sale_id + ')" title="Abre a venda no ZEN para você editar. O que mudar lá aparece aqui ao reabrir esta tela">Ajustar no ZEN</button>';
+    if (aberto && o.zen_sale_id) acoes += '<button class="orc-btn prim" onclick="aprovarOrc(\'' + o.id + '\', this)">' + (o.status === 'aceito_cliente' ? 'Confirmar e enviar ao ZEN' : 'Cliente confirmou por outro canal: enviar ao ZEN') + '</button>';
+    if (aberto) acoes += '<button class="orc-canc" onclick="cancelarOrc(\'' + o.id + '\', this)">Cancelar orçamento</button>';
+    if (!aberto && !o.arquivado) acoes += '<button class="orc-canc" onclick="arquivarOrc(\'' + o.id + '\', true, this)">Arquivar</button>';
+    if (o.arquivado) acoes += '<button class="orc-canc" onclick="arquivarOrc(\'' + o.id + '\', false, this)">Tirar do arquivo</button>';
+    const ac = orcAcompanhar(o);
+    const tt = o.teto_excedido ? (o.liberacao_teto_em ? '<div class="orc-pass" style="color:#166534">✔ Faturamento acima do teto liberado' + (o.liberacao_teto_por ? ' por ' + esc(o.liberacao_teto_por) : '') + '</div>' : '<div class="orc-pass" style="color:#9a3412;font-weight:600">⏳ Acima do teto mensal: o faturamento do excedente aguarda liberação do gerente comercial</div>') : '';
+    return '<div class="orc-card"><div><div class="c-tit">' + esc(o.codigo) + '</div>' + zenLink + '<div class="orc-pass">Criado em ' + new Date(o.criado_em).toLocaleDateString('pt-BR') + '<br>Validade ' + new Date(o.validade_em).toLocaleDateString('pt-BR') + '</div><div class="c-tot">' + fmt(o.total_final) + '</div></div>'
+        + '<div><div class="c-cli">' + esc(o.cliente_nome) + '</div><div class="orc-pass">' + mascCnpj(o.cliente_cnpj) + '</div><div style="margin-top:10px"><span class="orc-st ' + st[1] + '">' + st[0] + '</span></div><div class="orc-pass">' + vis + '</div>' + (aceite ? '<div class="orc-pass">' + aceite + '</div>' : '') + zenTxt + err + (ac ? '<div class="orc-pass" style="color:#9a3412;font-weight:600">' + ac + '</div>' : '') + tt + '</div>'
+        + '<div class="orc-acoes-col">' + acoes + '</div></div>';
+}
+async function arquivarOrc(id, flag, btn) {
+    btn.disabled = true;
+    try { await orcApi({ acao: 'arquivar', id, arquivar: flag }); const o = window._ORC[id]; if (o) o.arquivado = flag; orcFiltrar(); }
+    catch (e) { btn.disabled = false; alert(e.message); }
+}
+// telefone: so digitos, com mascara (11) 99999-9999 e no maximo 11 numeros
+function maskTelStr(v) {
+    const d = String(v || '').replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 2) return d ? '(' + d : '';
+    if (d.length <= 6) return '(' + d.slice(0, 2) + ') ' + d.slice(2);
+    if (d.length <= 10) return '(' + d.slice(0, 2) + ') ' + d.slice(2, 6) + '-' + d.slice(6);
+    return '(' + d.slice(0, 2) + ') ' + d.slice(2, 7) + '-' + d.slice(7);
+}
+function maskTel(el) { el.value = maskTelStr(el.value); }
+function telValido(v) {
+    const d = String(v || '').replace(/\D/g, '');
+    if (d.length !== 10 && d.length !== 11) return false;
+    const ddd = parseInt(d.slice(0, 2), 10);
+    if (ddd < 11 || ddd > 99) return false;
+    if (d.length === 11 && d[2] !== '9') return false;
+    return true;
+}
+const ZEN_URL_VENDA = 'https://zenerp.app.br/sale/saleItem.html?q=sale.id==';
+async function cancelarOrc(id, btn) {
+    const o = (window._ORC || {})[id];
+    if (!o || !confirm('Cancelar o orçamento ' + o.codigo + '?\n\nO link do cliente deixa de funcionar' + (o.zen_sale_id ? ' e a venda ' + o.zen_sale_id + ' é cancelada no ZEN' : '') + '.')) return;
+    btn.disabled = true; btn.textContent = 'Cancelando…';
+    try {
+        const j = await orcApi({ acao: 'cancelar', id });
+        logUso('orc_cancelar', { tabela: TID, codigo: o.codigo });
+        if (j.aviso_zen) alert('Orçamento cancelado. Atenção: ' + j.aviso_zen);
+        await abrirMeusOrc();
+    } catch (e) { btn.disabled = false; btn.textContent = 'Cancelar orçamento'; alert(e.message); }
+}
+function abrirNoZen(id) {
+    try { navigator.clipboard.writeText(String(id)); } catch (e) {}
+    alert('Vou abrir a venda ' + id + ' no ZEN para você ajustar. Depois volte aqui e confirme.');
+    window.open(ZEN_URL_VENDA + id, '_blank', 'noopener');
+}
+async function aprovarOrc(id, btn) {
+    const o = (window._ORC || {})[id];
+    if (!o || !confirm('Enviar o orçamento ' + o.codigo + ' ao ZEN como pedido (WEB Pronta entrega)?\n\nDepois disso ele entra na fila do time. Se precisar ajustar algo, faça antes.')) return;
+    btn.disabled = true; btn.textContent = 'Enviando ao ZEN…';
+    try {
+        const j = await orcApi({ acao: 'aprovar', id });
+        logUso('orc_aprovar', { tabela: TID, codigo: o.codigo, zen: j.zen_sale_id });
+        await abrirMeusOrc();
+    } catch (e) {
+        btn.disabled = false; btn.textContent = 'Confirmar e enviar ao ZEN';
+        alert(e.message);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => { if (TID === 1) { $('orcBtn').style.display = ''; $('repBtn').style.display = ''; } });
+document.addEventListener('DOMContentLoaded', initAuth);
+</script>
+</body>
+</html>

@@ -1316,10 +1316,11 @@ function logAdmin(evento,detalhe){
 // ESTADOS
 async function loadEstados(){
     try{
-        const d=await sb('/estados?select=id,uf,mult_4_icms,mult_total,bmax_ativo&order=uf');
-        let h='<table><thead><tr><th>UF</th><th class="text-right">Mult 4% ICMS</th><th class="text-right">Mult Total %</th><th class="text-center" title="Mostra o botão BMax na tabela de preços para este estado">Segmento BMax</th>';
+        let d;try{d=await sb('/estados?select=id,uf,mult_4_icms,mult_icms18,mult_total,bmax_ativo&order=uf');}catch(_){d=await sb('/estados?select=id,uf,mult_4_icms,mult_total,bmax_ativo&order=uf');}
+        const TEM18=d.length>0&&('mult_icms18' in d[0]);
+        let h=(TEM18&&IS_ADMIN?'<div style="margin-bottom:10px"><button class="btn btn-outline btn-sm" onclick="icms18Todas()">Definir Mult ICMS 18%→4% para todas as UFs (exceto SP)</button> <span style="font-size:12px;color:#718096">Itens com ICMS 18% em SP e 4% fora de SP usam esta coluna; os de 8,8% usam a coluna ao lado.</span></div>':'')+'<table><thead><tr><th>UF</th><th class="text-right">Mult ICMS 8,8%→4%</th>'+(TEM18?'<th class="text-right">Mult ICMS 18%→4%</th>':'')+'<th class="text-right">Mult Total %</th><th class="text-center" title="Mostra o botão BMax na tabela de preços para este estado">Segmento BMax</th>';
         if(IS_ADMIN)h+='<th class="text-center">Ação</th>';h+='</tr></thead><tbody>';
-        d.forEach(e=>{h+=`<tr><td style="font-weight:600">${e.uf}</td><td class="text-right">${parseFloat(e.mult_4_icms).toFixed(3)}</td><td class="text-right">${parseFloat(e.mult_total).toFixed(4)}%</td><td class="text-center"><input type="checkbox" ${e.bmax_ativo?'checked':''} ${IS_ADMIN?'':'disabled'} onchange="toggleBmaxUF(${e.id},'${e.uf}',this.checked,this)" style="width:auto;cursor:pointer"></td>`;if(IS_ADMIN)h+=`<td class="text-center"><button class="btn btn-outline btn-sm" onclick="openEstModal(${e.id})">Editar</button></td>`;h+='</tr>';});
+        d.forEach(e=>{h+=`<tr><td style="font-weight:600">${e.uf}</td><td class="text-right">${parseFloat(e.mult_4_icms).toFixed(3)}</td>${TEM18?`<td class="text-right">${e.mult_icms18==null?'—':parseFloat(e.mult_icms18).toFixed(3)}</td>`:''}<td class="text-right">${parseFloat(e.mult_total).toFixed(4)}%</td><td class="text-center"><input type="checkbox" ${e.bmax_ativo?'checked':''} ${IS_ADMIN?'':'disabled'} onchange="toggleBmaxUF(${e.id},'${e.uf}',this.checked,this)" style="width:auto;cursor:pointer"></td>`;if(IS_ADMIN)h+=`<td class="text-center"><button class="btn btn-outline btn-sm" onclick="openEstModal(${e.id})">Editar</button></td>`;h+='</tr>';});
         h+='</tbody></table>';document.getElementById('estadosTable').innerHTML=h;
     }catch(e){
         document.getElementById('estadosTable').innerHTML=`<div style="text-align:center;padding:20px;color:#dc2626">Erro ao carregar estados: ${e.message} <button class="btn btn-outline btn-sm" onclick="loadEstados()">Tentar novamente</button></div>`;
@@ -1334,21 +1335,35 @@ async function toggleBmaxUF(id,uf,ativo,el){
         toast('Segmento BMax '+(ativo?'liberado':'removido')+' para '+uf);
     }catch(e){el.checked=!ativo;toast('Erro: '+e.message,'error');}
 }
+async function icms18Todas(){
+    const v=parseFloat(String(prompt('Novo Mult ICMS 18%→4% para todas as UFs exceto SP (ex.: 0.75):','0.75')||'').replace(',','.'));
+    if(isNaN(v)||v<=0||v>1.5){toast('Valor inválido.','error');return;}
+    if(!confirm('Aplicar '+v+' a todas as UFs, exceto SP (que fica 1,000)?'))return;
+    try{
+        await sb('/estados?uf=neq.SP','PATCH',{mult_icms18:v});
+        await sb('/log_alteracoes','POST',{usuario_id:SESSION.user.id,usuario_email:SESSION.user.email,tabela_ref:'estados',campo:'mult_icms18 (todas exceto SP)',valor_novo:String(v)});
+        toast('Mult ICMS 18% atualizado');loadEstados();
+    }catch(e){toast('Erro: '+e.message,'error');}
+}
 async function openEstModal(id){
     const r=await sb('/estados?id=eq.'+id+'&select=*');const e=r[0];
     openModal(`<h3>Editar: ${e.uf}</h3>
-<div class="form-row"><label>Mult 4% ICMS</label><input id="e_m4" type="number" step="0.001" value="${e.mult_4_icms}"><p style="font-size:11px;color:#718096;margin-top:4px">0.925 para todos exceto SP = 1.0</p></div>
+<div class="form-row"><label>Mult ICMS 8,8% → 4%</label><input id="e_m4" type="number" step="0.001" value="${e.mult_4_icms}"><p style="font-size:11px;color:#718096;margin-top:4px">0.925 para todos exceto SP = 1.0</p></div>
+${'mult_icms18' in e?`<div class="form-row"><label>Mult ICMS 18% → 4%</label><input id="e_m18" type="number" step="0.001" value="${e.mult_icms18==null?'':e.mult_icms18}"><p style="font-size:11px;color:#718096;margin-top:4px">0.75 para todos exceto SP = 1.0 (itens com ICMS 18% em SP)</p></div>`:''}
 <div class="form-row"><label>Mult Total %</label><input id="e_mt" type="number" step="0.0001" value="${e.mult_total}"><p style="font-size:11px;color:#718096;margin-top:4px">Ex: SP = 1.5%</p></div>
-<div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="saveEst(${id},'${e.uf}',${e.mult_4_icms},${e.mult_total})">Salvar</button></div>`);
+<div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="saveEst(${id},'${e.uf}',${e.mult_4_icms},${e.mult_total},${e.mult_icms18==null?'null':e.mult_icms18})">Salvar</button></div>`);
 }
-async function saveEst(id,uf,antigoM4,antigoMt){
+async function saveEst(id,uf,antigoM4,antigoMt,antigo18){
     const novoM4=parseFloat(document.getElementById('e_m4').value);
     const novoMt=parseFloat(document.getElementById('e_mt').value);
     if(isNaN(novoM4)||novoM4<=0){toast('Mult 4% ICMS inválido — informe um valor maior que zero.','error');return;}
     if(isNaN(novoMt)||novoMt<0||novoMt>=100){toast('Mult Total % inválido — precisa ser entre 0 e 100 (é usado como 1-valor/100 na fórmula de preço; 100 ou mais quebra o cálculo pra todo mundo).','error');return;}
     try{
-        await sb('/estados?id=eq.'+id,'PATCH',{mult_4_icms:novoM4,mult_total:novoMt});
+        const patch={mult_4_icms:novoM4,mult_total:novoMt};const el18=document.getElementById('e_m18');let novo18=null;
+        if(el18){novo18=parseFloat(el18.value);if(isNaN(novo18)||novo18<=0){toast('Mult ICMS 18% inválido — informe um valor maior que zero.','error');return;}patch.mult_icms18=novo18;}
+        await sb('/estados?id=eq.'+id,'PATCH',patch);
         const logs=[];
+        if(el18&&novo18!==antigo18)logs.push({usuario_id:SESSION.user.id,usuario_email:SESSION.user.email,tabela_ref:'estados',registro_id:id,campo:'mult_icms18 ('+uf+')',valor_anterior:String(antigo18),valor_novo:String(novo18)});
         if(novoM4!==antigoM4)logs.push({usuario_id:SESSION.user.id,usuario_email:SESSION.user.email,tabela_ref:'estados',registro_id:id,campo:'mult_4_icms ('+uf+')',valor_anterior:String(antigoM4),valor_novo:String(novoM4)});
         if(novoMt!==antigoMt)logs.push({usuario_id:SESSION.user.id,usuario_email:SESSION.user.email,tabela_ref:'estados',registro_id:id,campo:'mult_total ('+uf+')',valor_anterior:String(antigoMt),valor_novo:String(novoMt)});
         if(logs.length)await sb('/log_alteracoes','POST',logs);
