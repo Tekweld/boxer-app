@@ -1285,7 +1285,7 @@ async function loadRegras(){
         if(!REGRAS_ROWS.length){wrap.innerHTML='<div style="color:#a0aec0;padding:16px">Nenhuma seção. Use "+ Nova seção".</div>';return;}
         wrap.innerHTML=REGRAS_ROWS.map(r=>`<div style="border:1px solid #d0d8e8;border-radius:8px;padding:12px;margin-bottom:12px">
 <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input id="rg_o_${r.id}" type="number" value="${r.ordem}" style="width:64px" title="Ordem"><input id="rg_t_${r.id}" value="${escUso(r.titulo)}" style="flex:1;font-weight:600"></div>
-<textarea id="rg_c_${r.id}" rows="10" style="width:100%;font-family:monospace;font-size:12px;padding:8px;border:1px solid #c3cfe2;border-radius:6px">${escUso(r.conteudo)}</textarea>
+${r.modelo!=null?'<div style="font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px;margin-bottom:6px">Texto automático: os valores entre chaves vêm do banco e se atualizam sozinhos quando um multiplicador ou um estado BMax muda. <b>{{m:Segmento:Classe:Porte}}</b> (ex.: {{m:Híbrido:2:Pequenas}}) e <b>{{bmax_ufs}}</b>.</div>':''}<textarea id="rg_c_${r.id}" rows="10" style="width:100%;font-family:monospace;font-size:12px;padding:8px;border:1px solid #c3cfe2;border-radius:6px">${escUso(r.modelo!=null?r.modelo:r.conteudo)}</textarea>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="font-size:11px;color:#a0aec0">Atualizado em ${new Date(r.atualizado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}${r.atualizado_por?' por '+escUso(r.atualizado_por):''}</span>
 <span><button class="btn btn-danger btn-sm" onclick="delRegra(${r.id})">Excluir</button> <button class="btn btn-primary btn-sm" onclick="saveRegra(${r.id})">Salvar</button></span></div></div>`).join('');
     }catch(e){
@@ -1293,7 +1293,8 @@ async function loadRegras(){
     }
 }
 async function saveRegra(id){
-    const body={ordem:parseInt(document.getElementById('rg_o_'+id).value,10)||1,titulo:document.getElementById('rg_t_'+id).value.trim(),conteudo:document.getElementById('rg_c_'+id).value,atualizado_em:new Date().toISOString(),atualizado_por:SESSION.user.email};
+    const rgAtual=REGRAS_ROWS.find(x=>x.id===id)||{};const txt=document.getElementById('rg_c_'+id).value;const body={ordem:parseInt(document.getElementById('rg_o_'+id).value,10)||1,titulo:document.getElementById('rg_t_'+id).value.trim(),atualizado_em:new Date().toISOString(),atualizado_por:SESSION.user.email};
+    if(rgAtual.modelo!=null)body.modelo=txt;else body.conteudo=txt;;
     if(!body.titulo){toast('Informe o título da seção.','error');return;}
     try{await sb('/tabela_regras?id=eq.'+id,'PATCH',body);toast('Seção salva');logAdmin('regras_editadas',{regra_id:id,titulo:body.titulo});loadRegras();}
     catch(e){toast('Erro ao salvar: '+e.message,'error');}
