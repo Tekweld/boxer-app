@@ -453,7 +453,7 @@ tbody tr.row-ajuste .td-price-final{color:#e30613}
 <div><h1 id="pageTitle">Tabela de Preços Boxer</h1><p id="pageSubtitle">Carregando...</p></div></div>
 <div class="filters-row">
 <div><label class="filter-label">Estado</label><select id="selState" class="state-select"></select></div>
-<div><label class="filter-label" id="segLabel">Segmento</label><div id="segBtns" class="btn-group"></div></div>
+<div><label class="filter-label" id="segLabel">Segmento</label><div id="segBtns" class="btn-group"></div><div id="bmaxAviso" style="display:none;margin-top:6px;max-width:420px;font-size:12px;line-height:1.35;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:6px 10px"><b>BMax</b> é a nova forma de formar o preço das revendas do <b>projeto BMax</b>: elas passam a usar esta condição no lugar da tabela anterior (Física/varejo). Os representantes sabem quais revendas usar.</div></div>
 <div id="catGrupoWrap" style="display:none"><label class="filter-label">Categoria</label><div id="catGrupoBtns" class="btn-group"></div></div>
 <div><label class="filter-label">Classe</label><div id="clsBtns" class="btn-group"></div></div>
 <div class="comissao-box" id="comissaoBox"><label class="filter-label">Comissionamento</label><div class="comissao-text" id="comissaoText"></div></div>
@@ -1081,7 +1081,7 @@ function buildFilters() {
     sel.addEventListener('change', () => { cState=sel.value; render(); });
 
     const sd = document.getElementById('segBtns');
-    SEG.forEach(s => { const b=document.createElement('button'); b.className='fb'+(s===cSeg?' on':''); b.textContent=s; b.addEventListener('click',()=>{cSeg=s;updBtns();render();}); sd.appendChild(b); });
+    SEG.forEach(s => { const b=document.createElement('button'); b.className='fb'+(s===cSeg?' on':''); b.textContent=s; if (s === 'BMax') b.title = 'Condição de preço das revendas do projeto BMax, no lugar da tabela anterior (Física/varejo)'; b.addEventListener('click',()=>{cSeg=s;updBtns();render();}); sd.appendChild(b); });
 
     const cd = document.getElementById('clsBtns');
     CLS.forEach(c => { const b=document.createElement('button'); b.className='fb fb-classe'+(c===cCls?' on':''); b.textContent = (IS_AUTO && c === 7) ? 'Sem revenda' : c; b.dataset.cls = c; b.addEventListener('click',()=>{cCls=c;updBtns();render();}); cd.appendChild(b); });
@@ -1107,6 +1107,7 @@ function refreshCatSelect() {
 
 function updBtns() {
     document.querySelectorAll('#segBtns .fb').forEach(b => b.className='fb'+(b.textContent===cSeg?' on':''));
+    { const av = document.getElementById('bmaxAviso'); if (av) av.style.display = (cSeg === 'BMax' && !IS_AUTO) ? 'block' : 'none'; }
     document.querySelectorAll('#clsBtns .fb').forEach(b => b.className='fb fb-classe'+(parseInt(b.dataset.cls)===cCls?' on':''));
     document.querySelectorAll('#catGrupoBtns .fb').forEach(b => b.className='fb'+(b.textContent===cCatGrupo?' on':''));
 }
