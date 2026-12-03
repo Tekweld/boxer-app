@@ -67,7 +67,7 @@ Plano `Reajuste JAN/2027`, vigência 01/01/2027, status **aprovado**. Regras por
 
 ## 8. Desligado e pendente
 1. **ICMS 18% (SP) para 4% (fora de SP):** fator 0,75 em `estados.mult_icms18` (existe, editável na aba Estados). Na página `ICMS18_ATIVO=false`; o Hub não usa. Ligar só após validar um preço de referência (ex.: Arame em MG/AM) e confirmar a composição do `mult_total`. 458 itens têm ICMS 18% em SP; ligado, o preço fora de SP cai cerca de 19% neles.
-2. **PMA 2027:** em andamento (rascunho de planilha e PDF; ver §9b). Falta fechar MINI MONSTRO, HARDCUT 52 e HARDCUT 52 BV, gerar o PDF final para o link da política de revendas e recalcular `tabela_pma_itens.pma_brl` se o André quiser o banco alinhado (o valor em R$ do PMA vive só no documento).
+2. **PMA 2027 e política V3:** em andamento (rascunho de planilha e PDF; ver §9b e §9c; vigência do PMA × aviso de 30 dias em aberto). Falta fechar MINI MONSTRO, HARDCUT 52 e HARDCUT 52 BV, gerar o PDF final para o link da política de revendas e recalcular `tabela_pma_itens.pma_brl` se o André quiser o banco alinhado (o valor em R$ do PMA vive só no documento).
 3. **Virada:** falta a função de aplicar os aumentos na tabela oficial (só existe a de reduções); só com "pode" e data de vigência. A BMAX acompanha pelo trigger.
 4. **Comunicar à equipe:** Híbrido 2 mais barato, Ecommerce +7% a +21%, Física Grandes +8% a +17%, BMAX Máquinas, e as reduções de 43 itens.
 
@@ -83,10 +83,18 @@ Vigência **somente 01/01/2027**. Arquivos de trabalho (fora do repositório): `
 - **Teto mensal por item:** não aparece no PDF do PMA; fica somente na Política Comercial das Revendas (redação com critérios objetivos, revisão do advogado).
 - Margens de quem compra no PMA (SP, antes de frete): Física 1/2/3 cerca de 36/33/30%; Híbrido 1 e 2 cerca de 30% e 25%; Ecommerce 1 e 2 cerca de 24% e 18% (9% e 3% após taxa de marketplace de 15%).
 
+## 9c. Política Comercial das Revendas V3 JAN/2027 (minuta de 03/12/2026)
+Documento: `Tabela de Preços\Politica_Comercial_Revendas_Boxer_V3_JAN2027_MINUTA.docx` (fora do repositório; base: minuta de 16/11; a V1 vigente é de 29/07/2026). Quadro do que mudou e pendências: `Politica_V3_JAN2027_O_que_mudou_e_pendencias.md`. Passagem para o chat de políticas: `HANDOFF-Politica-Comercial-Revendas-V3.md`.
+- **Reflete a tabela 4 (§3):** Híbrido 0% / +8% em todos os portes; Física classe 2 Grandes 0%; Ecommerce +10% / +18%; BMAX −8% / −4% / 0%. A regra antiga "Grandes = PEQ/MED + 5 pontos" foi removida.
+- **BMAX:** estados DF, GO, MG, PR, SC e SP (vem de `estados.bmax_ativo`). Seção 4.2 explica FÍSICA, HÍBRIDO, ECOMMERCE e BMAX BPartner; o botão BMax é a nova forma de formar o preço das revendas do projeto.
+- **Tabela e Hub:** o Cap. 3 aponta para `tabela-de-precos-2027-v2.html?t=1` (só vira o link oficial na virada, com "pode" e data) e descreve o acesso por e-mail e código; a seção 3.1 descreve o Boxer Hub (hub.boxersoldas.com.br).
+- **PMA:** o aviso prévio de **30 dias corridos** para alterar lista ou valores virou regra explícita (Cap. 9.2). Pela regra, um PMA comunicado em 03/12 vale em 02/01/2027, não em 01/01: decisão aberta do gerente comercial. Itens novos de porte Médio mantêm o teto do grupo (Híbrido 15/8, Ecommerce 5/3). Sigla alinhada à Política PMA v2.0: "Preço Mínimo Anunciado".
+- **Abertos:** limite entre FÍSICA e HÍBRIDO (só o Híbrido tem 50%), alinhar caso a caso e tabela técnica, revisão jurídica, data de início e aviso à rede.
+
 ## 10. Regras de trabalho
 - Não tocar `tabela-de-precos.html?t=1` nem `tabela_id=1` oficial sem "pode" explícito e vigência.
 - `git pull` antes de editar; várias sessões mexem no repositório. Mudanças por PR; merge pelo gerente comercial (ou com autorização explícita).
 - Ao decidir algo de política, atualizar o texto das Regras pelo modelo (§6) e este documento.
 
 ## 11. Marcos (PRs e migrations)
-boxer-app: #4 (página v2, Estados/ICMS18), #5 (formulário de liberação), #6 (BMAX herda reajuste), #7 (link final no Admin), #8 (editor do texto automático). boxer-hub: #8 e #9 (acesso aberto, disponibilidade, orçamento 2027). Migrations: `20261202_tabela_2027_acesso_e_icms18.sql`, `20261202_tabela_regras_texto_automatico.sql`.
+boxer-app: #4 (página v2, Estados/ICMS18), #5 (formulário de liberação), #6 (BMAX herda reajuste), #7 (link final no Admin), #8 (editor do texto automático), #9 e #11 (guia e seção do PMA), #10 (sinalização do botão BMax). boxer-hub: #8 e #9 (acesso aberto, disponibilidade, orçamento 2027), #10 (documentação do acesso e orçamento 2027). Migrations: `20261202_tabela_2027_acesso_e_icms18.sql`, `20261202_tabela_regras_texto_automatico.sql`.
