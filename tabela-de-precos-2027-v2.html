@@ -1060,13 +1060,13 @@ async function carregarDados(recarga) {
     if (IS_AUTO) {
         document.getElementById('pageTitle').innerHTML = 'Tabela de Preços Boxer <img src="bpartner-logo.png" alt="BPartner" style="height:28px;vertical-align:middle;margin-left:10px">';
         document.querySelector('.header').style.borderBottomColor = '#e30613';
-        document.getElementById('navBtn').href = 'tabela-teste.html?t=1';
+        document.getElementById('navBtn').href = 'tabela-de-precos-2027-v2.html?t=1';
         document.getElementById('navBtn').innerHTML = '&#10132; Tabela Revendas';
         document.title = 'Tabela de Preços Boxer - Automação';
         document.getElementById('segLabel').textContent = 'Origem do lead';
         document.getElementById('catGrupoWrap').style.display = '';
     } else {
-        document.getElementById('navBtn').href = 'tabela-teste.html?t=2';
+        document.getElementById('navBtn').href = 'tabela-de-precos-2027-v2.html?t=2';
         document.getElementById('navBtn').innerHTML = '<img src="bpartner-logo.png" alt="BPartner" height="26" style="display:block">';
     }
 
@@ -1596,7 +1596,7 @@ function limparSelecao() {
 
 function gerarProposta() {
     if (selecionados.size === 0) return;
-    if (TID === 2) { alert('Nesta tela de teste os preços da BMAX são uma simulação das regras novas e NÃO geram proposta. Para gerar uma proposta de verdade, use a tabela atual (tabela-de-precos.html?t=2).'); return; }
+    if (TID === 2) { alert('Os preços da BMAX da tabela JAN/2027 ainda não geram proposta (valem a partir de 01/01/2027). Para gerar uma proposta agora, use a tabela atual (tabela-de-precos.html?t=2).'); return; }
     selecionados.forEach((it, c) => { it.quantidade = QTD[c] > 0 ? QTD[c] : 1; });
     logUso('gerar_proposta', { itens: [...selecionados.values()].map(i => i.codigo + ' x' + i.quantidade), uf: cState, segmento: cSeg, classe: cCls, grupo: cCatGrupo || null });
     sessionStorage.setItem('proposta_draft', JSON.stringify({
@@ -1887,7 +1887,7 @@ async function acessoOffline() { const c = await cacheValido('acesso2027'); retu
 async function entrarOffline(ac) {
     USER = ac.user; TOKEN = null; window.OFFLINE_SESSAO = true;
     const a = ac.acesso || {};
-    if (a.teste === false) { showDenied('Esta é a tabela de teste da nova política e não está liberada para quem usa o Hub. Continue usando o Hub.'); return; }
+    if (a.teste === false) { showDenied('Esta tabela JAN/2027 ainda não está liberada para quem usa o Hub. Continue usando o Hub.'); return; }
     window.ACESSO_NOME = a.nome || ''; window.ACESSO_TEL = a.telefone || ''; window.ACESSO_ORIGEM = a.origem || '';
     $('loginOverlay').classList.remove('show');
     document.body.classList.remove('locked');
@@ -2055,7 +2055,7 @@ function mostrarAvisoVersao() {
 async function verificarVersao() {
     if (APP_BUILD.indexOf('__') === 0 || !navigator.onLine) return;
     try {
-        const t = await (await fetch('tabela-teste.html?v=' + Date.now(), { cache: 'no-store' })).text();
+        const t = await (await fetch('tabela-de-precos-2027-v2.html?v=' + Date.now(), { cache: 'no-store' })).text();
         const m = /const APP_BUILD = '(\d+)'/.exec(t);
         if (m && m[1] !== APP_BUILD) mostrarAvisoVersao();
     } catch (e) {}
