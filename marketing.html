@@ -198,7 +198,7 @@ async function loadProdutos(){
     try {
         const tid = document.getElementById('prodTabela').value;
         const [prods, cats] = await Promise.all([
-            sb('/produtos?tabela_id=eq.'+tid+'&ativo=eq.true&select=*,categorias(nome)&order=modelo'),
+            sb('/produtos?tabela_id=eq.'+tid+'&ativo=eq.true&somente_2027=eq.false&select=*,categorias(nome)&order=modelo'),
             sb('/categorias?tabela_id=eq.'+tid+'&select=id,nome&order=ordem')
         ]);
         allProd = prods.map(p => ({...p, cat: p.categorias?.nome || 'SEM CATEGORIA'}));

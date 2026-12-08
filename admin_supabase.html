@@ -127,6 +127,7 @@ tbody td{padding:8px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 <div style="display:flex;gap:8px;align-items:center">
 <select id="prodTabela" class="select-sm" onchange="loadProdutos()"><option value="1">Revendas</option><option value="2">BMAX</option><option value="3">Revendas Teste</option></select>
 <select id="prodStatusFilter" class="select-sm" onchange="loadProdutos()"><option value="ativo">Ativos</option><option value="fora_de_linha">Fora de linha</option><option value="excluido">Excluídos</option><option value="todos">Todos os status</option></select>
+<select id="prodOrigemFilter" class="select-sm" onchange="loadProdutos()" title="Itens 'Somente 2027' ficam ocultos da tabela atual e do Hub; só aparecem na tabela 2027 v2 (e só depois de receberem preço)"><option value="atual">Tabela atual</option><option value="so2027">Novos 2027 (ocultos)</option><option value="todos">Todos (atual + novos)</option></select>
 <select id="prodCatFilter" class="select-sm" onchange="filterProdutos()"><option value="TODAS">Todas as categorias</option></select>
 <input type="text" id="prodSearch" placeholder="Buscar..." style="width:200px;padding:6px 10px;font-size:12px" oninput="filterProdutos()">
 <button class="btn btn-warn btn-sm admin-only hidden" onclick="openReajusteModal()">% Reajuste em Massa</button>
@@ -254,6 +255,17 @@ async function sb(path, method='GET', body=null, token=null, _retry=true) {
         throw new Error(e);
     }
     return method==='GET' || method==='POST' ? r.json() : r;
+}
+
+// GET paginado: o PostgREST devolve no máximo 1000 linhas por consulta
+async function sbTodos(path) {
+    const out = [];
+    for (let de = 0; ; de += 1000) {
+        const lote = await sb(path + (path.includes('?') ? '&' : '?') + 'limit=1000&offset=' + de);
+        out.push(...lote);
+        if (lote.length < 1000) break;
+    }
+    return out;
 }
 
 async function sbAuth(path, body) {
@@ -471,8 +483,10 @@ async function loadProdutos(){
         const tid = document.getElementById('prodTabela').value;
         const statusF = document.getElementById('prodStatusFilter').value;
         const statusQ = statusF==='todos' ? '' : '&status=eq.'+statusF;
+        const origemF = document.getElementById('prodOrigemFilter').value;
+        const origemQ = origemF==='atual' ? '&somente_2027=eq.false' : origemF==='so2027' ? '&somente_2027=eq.true' : '';
         const [prods, cats] = await Promise.all([
-            sb('/produtos?tabela_id=eq.'+tid+statusQ+'&select=*,categorias(nome)&order=modelo'),
+            sbTodos('/produtos?tabela_id=eq.'+tid+statusQ+origemQ+'&select=*,categorias(nome)&order=modelo,id'),
             sb('/categorias?tabela_id=eq.'+tid+'&select=id,nome&order=ordem')
         ]);
         allProd = prods.map(p => ({...p, cat: p.categorias?.nome || 'SEM CATEGORIA'}));
@@ -499,8 +513,102 @@ async function syncPdmTabelaPrecos(){
         loadProdutos();
     }catch(e){
         toast('Erro ao sincronizar PDM: '+e.message,'error');
+    }
+    // 2º passo: regra do Supply (independente do PDM; só lê e mostra uma prévia, nada é gravado sem confirmação)
+    try{
+        btn.textContent='Conferindo Supply...';
+        await regraSupplyPrevia();
+    }catch(e){
+        toast('Regra do Supply: '+e.message,'error');
     }finally{
         btn.disabled=false;btn.textContent=txtOrig;
+    }
+}
+
+// ===== REGRA DO SUPPLY =====
+// Mesma regra do antigo admin_supabase_novo.html. O espelho (supply_itens_espelho) é somente leitura e só administrador lê.
+//  ativo = alguma linha ativa e fora de desenvolvimento · em desenvolvimento = só linhas ativas em desenvolvimento
+//  inativo = nenhuma linha ativa · manual = o código não existe no Supply
+// PROTEÇÃO: itens que já existem NUNCA são alterados por esta regra. A única gravação é INSERT de códigos que não
+// existem em nenhuma tabela (Revendas, BMAX ou Teste), em qualquer status. Os novos entram ocultos (somente_2027).
+let SUPPLY=null, SUPPLY_NOVOS=[], SUPPLY_ALERTAS=[];
+const normCod=c=>String(c==null?'':c).trim().toUpperCase();
+const escSup=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtNcmSupply=n=>{const d=String(n||'').replace(/\D/g,'');return d.length===8?d.slice(0,4)+'.'+d.slice(4,6)+'.'+d.slice(6):(n||'');};
+async function loadSupply(){
+    const linhas=await sbTodos('/supply_itens_espelho?select=codigo,nome,ncm,ativo,em_desenvolvimento&order=codigo.asc,supply_id.asc');
+    if(!linhas.length) throw new Error('o espelho do Supply veio vazio (só administrador consegue ler).');
+    const m=new Map();
+    for(const i of linhas){const k=String(i.codigo).trim();(m.get(k)||m.set(k,[]).get(k)).push(i);}
+    return m;
+}
+function supplySit(cod){
+    const l=SUPPLY&&SUPPLY.get(String(cod).trim());
+    if(!l) return 'nao_existe';
+    if(l.some(i=>i.ativo&&!i.em_desenvolvimento)) return 'ativo';
+    if(l.some(i=>i.ativo&&i.em_desenvolvimento)) return 'dev';
+    return 'inativo';
+}
+async function regraSupplyPrevia(){
+    if(!IS_ADMIN){toast('Regra do Supply: só administrador consegue ler o espelho do Supply.','error');return;}
+    SUPPLY=await loadSupply();
+    const prods=await sbTodos('/produtos?select=id,tabela_id,codigo,modelo,status,ncm&order=id');
+    const existentes=new Set(prods.map(p=>normCod(p.codigo)));
+    SUPPLY_NOVOS=[];
+    for(const [cod,l] of SUPPLY){
+        if(existentes.has(normCod(cod))) continue;
+        const ref=l.find(i=>i.ativo&&!i.em_desenvolvimento); if(!ref) continue;
+        SUPPLY_NOVOS.push({cod,nome:ref.nome||cod,ncm:ref.ncm});
+    }
+    SUPPLY_NOVOS.sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+    SUPPLY_ALERTAS=[]; let manuais=0, ncmDif=0;
+    const dig=x=>String(x||'').replace(/\D/g,'');
+    for(const p of prods){
+        const l=SUPPLY.get(String(p.codigo).trim());
+        if(l){const ref=l.find(i=>i.ativo&&!i.em_desenvolvimento)||l[0];if(dig(p.ncm)&&dig(ref.ncm)&&dig(p.ncm)!==dig(ref.ncm))ncmDif++;}
+        if(p.status!=='ativo') continue;
+        const sit=supplySit(p.codigo);
+        if(sit==='dev'||sit==='inativo') SUPPLY_ALERTAS.push({p,sit});
+        else if(sit==='nao_existe') manuais++;
+    }
+    const tn={1:'Revendas',2:'BMAX',3:'Revendas Teste'};
+    const ativosSupply=[...SUPPLY.values()].filter(l=>l.some(i=>i.ativo&&!i.em_desenvolvimento)).length;
+    const amostra=SUPPLY_NOVOS.slice(0,6).map(n=>'<li>'+escSup(n.cod)+' · '+escSup(n.nome)+'</li>').join('');
+    const alertaHtml=SUPPLY_ALERTAS.length?`<div style="max-height:170px;overflow:auto;border:1px solid #e2e8f0;border-radius:6px;margin-top:6px"><table style="width:100%;font-size:12px"><tbody>${SUPPLY_ALERTAS.map((a,i)=>`<tr><td style="font-family:monospace">${escSup(a.p.codigo)}</td><td>${escSup(a.p.modelo)}</td><td>${tn[a.p.tabela_id]||a.p.tabela_id}</td><td>${a.sit==='dev'?'em desenvolvimento':'inativo'} no Supply</td><td><button class="btn btn-warn btn-sm" onclick="supplyAlertaFora(${i})">Fora de linha</button></td></tr>`).join('')}</tbody></table></div>`:'';
+    openModal(`<h3>Regra do Supply</h3>
+<p style="font-size:12px;color:#718096;margin-bottom:12px">${ativosSupply} códigos ativos no Supply. Itens que já existem nunca são alterados por esta regra.</p>
+<div class="form-row"><label>Itens novos do Supply (sem cadastro em nenhuma tabela): <b>${SUPPLY_NOVOS.length}</b></label>
+${SUPPLY_NOVOS.length?`<p style="font-size:12px;color:#718096;margin:4px 0">Serão cadastrados na <b>Revendas</b>, <b>ocultos</b> (Somente 2027), sem preço e sem categoria, porte Pequenas. Não aparecem na tabela atual nem no Hub; só na tabela 2027 v2 depois de receberem preço.</p><ul style="font-size:12px;color:#4a5568;margin:4px 0 0 18px">${amostra}${SUPPLY_NOVOS.length>6?'<li>…</li>':''}</ul>`:'<p style="font-size:12px;color:#718096;margin:4px 0">Nada a cadastrar.</p>'}</div>
+<div class="form-row"><label>Ativos aqui, mas inativos ou em desenvolvimento no Supply: <b>${SUPPLY_ALERTAS.length}</b></label>
+<p style="font-size:12px;color:#718096;margin:4px 0">Nenhum foi alterado. Decida item a item.</p>${alertaHtml}</div>
+<p style="font-size:12px;color:#718096">Ativos aqui e que não existem no Supply (manuais): <b>${manuais}</b> · NCM diferente do Supply (só informativo, nunca gravado): <b>${ncmDif}</b></p>
+<div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">Fechar</button>${SUPPLY_NOVOS.length?`<button class="btn btn-primary" id="btnCadSupply" onclick="cadastrarNovosSupply()">Cadastrar ${SUPPLY_NOVOS.length} itens ocultos</button>`:''}</div>`);
+}
+function supplyAlertaFora(i){const a=SUPPLY_ALERTAS[i];if(a)foraDeLinhaProd(a.p.id,a.p.modelo);}
+async function cadastrarNovosSupply(){
+    const btn=document.getElementById('btnCadSupply');
+    btn.disabled=true;btn.textContent='Conferindo...';
+    try{
+        // rechecagem imediata: só entra o código que continua sem nenhuma linha em nenhuma tabela
+        const prods=await sbTodos('/produtos?select=codigo&order=id');
+        const existentes=new Set(prods.map(p=>normCod(p.codigo)));
+        const lista=SUPPLY_NOVOS.filter(n=>!existentes.has(normCod(n.cod)));
+        let criados=0, erros=0;
+        for(let i=0;i<lista.length;i+=200){
+            const lote=lista.slice(i,i+200).map(n=>({tabela_id:1,codigo:n.cod,modelo:String(n.nome).slice(0,200),pv_sp:0,porte:'Pequenas',icms:0,ipi:0,ncm:fmtNcmSupply(n.ncm).slice(0,20),categoria_id:null,status:'ativo',somente_2027:true}));
+            try{await sb('/produtos','POST',lote);criados+=lote.length;}
+            catch(e){
+                // lote recusado (nada entrou): tenta item a item; o que falhar é pulado, nunca sobrescrito
+                for(const row of lote){try{await sb('/produtos','POST',row);criados++;}catch(_){erros++;}}
+            }
+            btn.textContent='Cadastrando... '+criados+'/'+lista.length;
+        }
+        await sb('/log_alteracoes','POST',{usuario_id:SESSION.user.id,usuario_email:SESSION.user.email,tabela_ref:'produtos',campo:'supply_cadastro',valor_novo:criados+' item(ns) cadastrado(s) ocultos (somente 2027) pela regra do Supply'+(erros?' · '+erros+' pulado(s)':'')});
+        toast(criados+' item(ns) cadastrado(s) como Somente 2027'+(erros?' · '+erros+' pulado(s)':'')+(lista.length<SUPPLY_NOVOS.length?' · '+(SUPPLY_NOVOS.length-lista.length)+' já existiam':''));
+        closeModal();loadProdutos();
+    }catch(e){
+        toast('Erro ao cadastrar: '+e.message,'error');
+        btn.disabled=false;btn.textContent='Cadastrar '+SUPPLY_NOVOS.length+' itens ocultos';
     }
 }
 function filterProdutos(){
@@ -528,7 +636,7 @@ function renderProd(ps){
         }
         const recente=p.atualizado_em && (Date.now()-new Date(p.atualizado_em).getTime())<seteDiasMs;
         const novaTag=recente?' <span class="size-badge" style="background:#dcfce7;color:#166534" title="Atualizado em '+new Date(p.atualizado_em).toLocaleDateString('pt-BR')+'">🆕 ATUALIZADO</span>':'';
-        h+=`<tr${semPreco?' style="background:#fffbeb"':''}><td style="font-family:monospace;font-size:12px">${p.codigo}</td><td>${p.modelo} ${statusBadge[p.status]||''}${novaTag}</td><td style="color:#718096;font-size:12px">${p.cat}</td><td class="text-right" style="font-weight:600${semPreco?';color:#b45309':''}">${semPreco?'⚠️ SEM PREÇO':'R$ '+parseFloat(p.pv_sp).toFixed(2)}</td><td class="text-center"><span class="size-badge ${sm[p.porte]||''}">${sl[p.porte]||p.porte}</span></td><td class="text-right">${p.icms}%</td><td class="text-right">${p.ipi}%</td><td style="color:#a0aec0;font-size:11px">${p.ncm}</td><td class="text-center" style="white-space:nowrap">${acoes}</td></tr>`;
+        h+=`<tr${semPreco?' style="background:#fffbeb"':''}><td style="font-family:monospace;font-size:12px">${p.codigo}</td><td>${p.modelo} ${statusBadge[p.status]||''}${p.somente_2027?' <span class="size-badge" style="background:#e0e7ff;color:#3730a3" title="Oculto da tabela atual e do Hub; só aparece na tabela 2027 v2, depois de receber preço">SOMENTE 2027</span>':''}${novaTag}</td><td style="color:#718096;font-size:12px">${p.cat}</td><td class="text-right" style="font-weight:600${semPreco?';color:#b45309':''}">${semPreco?'⚠️ SEM PREÇO':'R$ '+parseFloat(p.pv_sp).toFixed(2)}</td><td class="text-center"><span class="size-badge ${sm[p.porte]||''}">${sl[p.porte]||p.porte}</span></td><td class="text-right">${p.icms}%</td><td class="text-right">${p.ipi}%</td><td style="color:#a0aec0;font-size:11px">${p.ncm}</td><td class="text-center" style="white-space:nowrap">${acoes}</td></tr>`;
     });
     h+='</tbody></table>';
     document.getElementById('prodTableWrap').innerHTML=h;
@@ -543,7 +651,7 @@ async function openProdModal(id=null){
     const statusOpts={ativo:'Ativo',fora_de_linha:'Fora de linha',excluido:'Excluído'};
     openModal(`<h3>${id?'Editar':'Novo'} Produto</h3>
 <div class="form-row-inline"><div class="form-row"><label>Código</label><input id="f_cod" value="${p.codigo}"></div>
-<div class="form-row"><label>Categoria</label><select id="f_cat" onchange="atualizarBloqueioPvSp()">${cats.map(c=>`<option value="${c.id}" ${c.id==p.categoria_id?'selected':''}>${c.nome}</option>`).join('')}</select></div></div>
+<div class="form-row"><label>Categoria</label><select id="f_cat" onchange="atualizarBloqueioPvSp()">${id&&!p.categoria_id?'<option value="" selected>— sem categoria (escolha antes de dar preço) —</option>':''}${cats.map(c=>`<option value="${c.id}" ${c.id==p.categoria_id?'selected':''}>${c.nome}</option>`).join('')}</select></div></div>
 <div class="form-row"><label>Modelo</label><input id="f_mod" value="${(p.modelo||'').replace(/"/g,'&quot;')}"></div>
 <div class="form-row-inline"><div class="form-row"><label id="f_pv_label">PV SP</label><input id="f_pv" type="number" step="0.01" value="${p.pv_sp}"><p id="f_pv_hint" style="font-size:11px;color:#718096;margin-top:4px;display:none">Sincronizado automaticamente com a Revendas (×1.308) — edite o produto na tabela Revendas.</p></div>
 <div class="form-row"><label>Porte</label><select id="f_po"><option ${p.porte==='Pequenas'?'selected':''}>Pequenas</option><option ${p.porte==='Médias'?'selected':''}>Médias</option><option ${p.porte==='Grandes'?'selected':''}>Grandes</option><option ${p.porte==='Maquinário'?'selected':''}>Maquinário</option></select></div></div>
@@ -551,6 +659,7 @@ async function openProdModal(id=null){
 <div class="form-row"><label>IPI %</label><input id="f_ip" type="number" step="0.01" value="${p.ipi}"></div></div>
 ${id?`<div class="form-row-inline"><div class="form-row"><label>NCM</label><input id="f_nc" value="${p.ncm}"></div>
 <div class="form-row"><label>Status</label><select id="f_status">${Object.entries(statusOpts).map(([v,l])=>`<option value="${v}" ${p.status===v?'selected':''}>${l}</option>`).join('')}</select></div></div>`:`<div class="form-row"><label>NCM</label><input id="f_nc" value="${p.ncm}"></div>`}
+<div class="form-row"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="f_so2027" style="width:auto" ${p.somente_2027?'checked':''} ${IS_ADMIN?'':'disabled'}> Somente 2027 (oculto da tabela atual e do Hub)</label><p style="font-size:11px;color:#718096;margin-top:4px">Marcado: o item só aparece na tabela 2027 v2, e só depois de receber PV SP.${IS_ADMIN?' Desmarque para liberar na tabela atual.':' Só administrador altera esta opção.'}</p></div>
 <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" onclick="saveProd(${id||'null'})">Salvar</button></div>`);
     atualizarBloqueioPvSp();
 }
@@ -570,14 +679,18 @@ function atualizarBloqueioPvSp(){
 }
 async function saveProd(id){
     const tid=document.getElementById('prodTabela').value;
-    const body={tabela_id:parseInt(tid),codigo:document.getElementById('f_cod').value,modelo:document.getElementById('f_mod').value,porte:document.getElementById('f_po').value,icms:parseFloat(document.getElementById('f_ic').value),ipi:parseFloat(document.getElementById('f_ip').value),ncm:document.getElementById('f_nc').value,categoria_id:parseInt(document.getElementById('f_cat').value)};
+    const body={tabela_id:parseInt(tid),codigo:document.getElementById('f_cod').value,modelo:document.getElementById('f_mod').value,porte:document.getElementById('f_po').value,icms:parseFloat(document.getElementById('f_ic').value),ipi:parseFloat(document.getElementById('f_ip').value),ncm:document.getElementById('f_nc').value,categoria_id:parseInt(document.getElementById('f_cat').value)||null};
     if(!pvSpEhDerivado()) body.pv_sp=parseFloat(document.getElementById('f_pv').value);
+    const fSo=document.getElementById('f_so2027');
+    if(IS_ADMIN&&fSo) body.somente_2027=fSo.checked;
+    if(!body.categoria_id&&body.pv_sp>0){toast('Escolha a categoria antes de dar preço ao item.','error');return;}
     const fStatus=document.getElementById('f_status');
     if(id&&fStatus) body.status=fStatus.value;
     if(!body.codigo.trim()||!body.modelo.trim()){toast('Preencha código e modelo.','error');return;}
     if(isNaN(body.icms)||body.icms<0){toast('ICMS inválido — informe um valor maior ou igual a zero.','error');return;}
     if(isNaN(body.ipi)||body.ipi<0){toast('IPI inválido — informe um valor maior ou igual a zero.','error');return;}
     if(body.pv_sp!==undefined&&(isNaN(body.pv_sp)||body.pv_sp<0)){toast('PV SP inválido — informe um valor maior ou igual a zero.','error');return;}
+    if(body.pv_sp>0&&!(body.icms>0)&&!confirm('O ICMS está em 0%. A tabela 2027 usa o ICMS do item para escolher o fator de desconto fora de SP (8,8% ou 18%). Salvar assim mesmo?'))return;
     const duplicado=allProd.find(p=>p.id!==id&&p.codigo.trim().toLowerCase()===body.codigo.trim().toLowerCase());
     if(duplicado){toast('Já existe o código "'+body.codigo+'" nesta tabela (produto "'+duplicado.modelo+'"). Use outro código ou edite o produto existente.','error');return;}
     try{

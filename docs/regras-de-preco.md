@@ -37,6 +37,28 @@ Como o fator de ICMS é escolhido: item com ICMS ≥ 17% em SP e UF diferente de
 
 Se a fórmula mudar, os pontos acima precisam mudar juntos. Os arredondamentos diferem hoje (a proposta arredonda a 2 casas depois do multiplicador; a tabela só formata na exibição).
 
+## Cadastro de itens novos e regra do Supply
+
+O botão **Sincronizar PDM** do `admin_supabase.html` roda dois passos: a atualização de descrição/foto pelo PDM (API do Hub, como sempre) e a **regra do Supply**. A regra lê o espelho `supply_itens_espelho` (sincronizado todo dia 06:30, legível só por administrador) e classifica cada código:
+
+| Situação no Supply | Significado |
+|---|---|
+| ativo | alguma linha com `ativo = true` e `em_desenvolvimento = false` |
+| em desenvolvimento | só linhas ativas em desenvolvimento |
+| inativo | nenhuma linha ativa |
+| manual | o código não existe no Supply |
+
+- **Itens que já existem nunca são alterados** pela regra (preço, porte, ICMS, IPI, NCM, modelo, categoria, status). A única gravação é `INSERT` de códigos que não existem em **nenhuma** tabela (Revendas, BMAX ou Teste), em qualquer status.
+- Itens ativos no Supply **sem cadastro** viram linhas na **Revendas** com `somente_2027 = true`, `pv_sp = 0`, sem categoria, porte Pequenas, ICMS/IPI 0 e NCM formatado. Antes de gravar, o admin mostra uma prévia e pede confirmação.
+- Itens ativos no admin que o Supply marca como inativos/em desenvolvimento só geram **alerta** (com botão "Fora de linha" item a item); a decisão é do Bruno.
+- Diferença de NCM entre Supply e cadastro é só informativa.
+
+**`produtos.somente_2027`:** `true` esconde o item da tabela atual (`tabela-de-precos.html`), do Hub e da leitura pública (a política `leitura_publica_produtos` exige `somente_2027 = false`). Usuário logado continua lendo (`leitura_autenticada_produtos`), então a `tabela-de-precos-2027-v2.html` mostra o item assim que ele ganhar PV SP (a v2 só lista `pv_sp > 0`). No admin, o filtro **Origem** separa "Tabela atual", "Novos 2027" e "Todos", e a caixa "Somente 2027" do modal (só administrador altera) libera o item para a tabela atual. Ao dar preço a um item novo, escolha a categoria e confira o ICMS (a regra do ICMS 18% depende dele).
+
+Na virada da tabela 2027, os itens liberados precisam ter `somente_2027 = false`.
+
+Antes da carga inicial (08/12/2026) foi criada a cópia `produtos_bkp_20261208` (sem acesso pela API) para reversão.
+
 ## Pontos em aberto
 
 - Composição do `mult_total` a confirmar: a coluna `estados.frete` não é igual ao Mult Total % em vários estados (MG 3,00 × 6,1164; DF 3,5 × 6,1164; AM 8 × 10,194). Nos demais, o Mult Total % é um percentual redondo multiplicado por 1,0194.
