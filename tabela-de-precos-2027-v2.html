@@ -484,8 +484,8 @@ const IS_TEST = TID === 3;
 const REGRAS_TID = (TID === 1) ? 4 : TID; // regras da nova politica (a tabela atual segue lendo as dela)
 let PMAI = {};
 const MULT_TID = (TID === 1) ? 4 : (TID === 2 ? 5 : TID); // 2027: Revendas usa os multiplicadores das regras novas (tabela 4)
-// ICMS 18% em SP -> 4% fora de SP: fator proprio (estados.mult_icms18, 0,75). DESLIGADO ate validar o preco de referencia e aplicar a migration.
-const ICMS18_ATIVO = false;
+// ICMS 18% em SP -> 4% fora de SP: fator proprio (estados.mult_icms18, 0,75). LIGADO em 08/12/2026 apos validar o preco de referencia (Arame 1570001: MG R$ 70,69 / AM R$ 73,90).
+const ICMS18_ATIVO = true;
 function fatorUF(st, p) {
     const base = parseFloat(st.mult_4_icms);
     if (!ICMS18_ATIVO || !p || st.uf === 'SP') return base;
