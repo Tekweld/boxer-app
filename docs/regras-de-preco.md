@@ -49,13 +49,28 @@ O botão **Sincronizar PDM** do `admin_supabase.html` roda dois passos: a atuali
 | manual | o código não existe no Supply |
 
 - **Itens que já existem nunca são alterados** pela regra (preço, porte, ICMS, IPI, NCM, modelo, categoria, status). A única gravação é `INSERT` de códigos que não existem em **nenhuma** tabela (Revendas, BMAX ou Teste), em qualquer status.
-- Itens ativos no Supply **sem cadastro** viram linhas na **Revendas** com `somente_2027 = true`, `pv_sp = 0`, sem categoria, porte Pequenas, ICMS/IPI 0 e NCM formatado. Antes de gravar, o admin mostra uma prévia e pede confirmação.
+- Itens ativos no Supply **sem cadastro** viram linhas na **Revendas** com `somente_2027 = true`, `pv_sp = 0`, categoria provisória **"Peças de produto"**, porte Pequenas, ICMS/IPI 0 e NCM formatado. Antes de gravar, o admin mostra uma prévia e pede confirmação.
 - Itens ativos no admin que o Supply marca como inativos/em desenvolvimento só geram **alerta** (com botão "Fora de linha" item a item); a decisão é do Bruno.
 - Diferença de NCM entre Supply e cadastro é só informativa.
 
 **`produtos.somente_2027`:** `true` esconde o item da tabela atual (`tabela-de-precos.html`), do Hub e da leitura pública (a política `leitura_publica_produtos` exige `somente_2027 = false`). Usuário logado continua lendo (`leitura_autenticada_produtos`), então a `tabela-de-precos-2027-v2.html` mostra o item assim que ele ganhar PV SP (a v2 só lista `pv_sp > 0`). No admin, o filtro **Origem** separa "Tabela atual", "Novos 2027" e "Todos", e a caixa "Somente 2027" do modal (só administrador altera) libera o item para a tabela atual. Ao dar preço a um item novo, escolha a categoria e confira o ICMS (a regra do ICMS 18% depende dele).
 
 Na virada da tabela 2027, os itens liberados precisam ter `somente_2027 = false`.
+
+### BOM e classificação no Supply
+
+O **Supply é a base**: o que se cria aqui a partir dele é o que o Hub deve seguir depois (e não o contrário). Os dados do Supply estão no mesmo Supabase, schema `supply_boxer`:
+
+- `bom_estrutura`: vínculos mãe → peça (`produto_pai_id`, `produto_filho_id`, `quantidade`, `chave`, `pdm_bom_item_id`). Em 08/12/2026: 7.095 vínculos, 177 mães, 3.286 peças; 1.506 peças aparecem em mais de uma mãe (até 30); quase só um nível. A view `bom_produtos_pai` lista as mães e alimenta o filtro "por BOM" da tela Necessidades de compra.
+- `produtos_cache`: `categoria` / `subcategoria` do Supply (3.739 códigos). Entre os itens novos, ~98% são "Componente (BOM)" sem subcategoria; a família real vem da BOM.
+- `chave` (por vínculo mãe × peça): a peça cuja falta trava o conserto da máquina. Uma peça pode ser chave numa mãe e não em outra; o sync do Supply zera e remarca.
+
+**Classificação provisória:** todo item novo entra como "Peças de produto" (categoria da Revendas, oculta no Hub em `hub_categoria_config`). **Próximo passo:** classificar pela BOM do Supply (família da mãe → categoria da tabela; peça compartilhada por várias mães precisa de regra).
+
+**Cuidados com o Hub** (lê as mesmas tabelas):
+
+- `comercial.hub_v_catalogo` lê `produtos` com o token do usuário logado, que enxerga os itens ocultos; por isso a view ignora `somente_2027 = true` ao buscar a categoria de preço. Sem isso, dar categoria aos itens novos tiraria as peças do Hub de "sem preço na tabela".
+- A sync de peças do Hub (`api/sync-pdm.js`, leitura de `produtos` com chave de serviço) precisa de `&somente_2027=eq.false`; as leituras com `pv_sp>0` (`sync-pdm.js`, `sync-estoque.js`) e as funções `comercial.hub_fn_precos_*` também, **antes de dar preço a qualquer item oculto**.
 
 Antes da carga inicial (08/12/2026) foi criada a cópia `produtos_bkp_20261208` (sem acesso pela API) para reversão.
 

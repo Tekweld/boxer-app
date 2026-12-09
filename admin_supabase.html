@@ -589,13 +589,17 @@ async function cadastrarNovosSupply(){
     const btn=document.getElementById('btnCadSupply');
     btn.disabled=true;btn.textContent='Conferindo...';
     try{
+        // classificação provisória dos itens novos (até a classificação pela BOM do Supply): categoria "Peças de produto" da Revendas
+        const catPecas=await sb('/categorias?tabela_id=eq.1&nome=eq.'+encodeURIComponent('Peças de produto')+'&select=id');
+        if(!catPecas.length) throw new Error('categoria "Peças de produto" não existe na Revendas (aplique a migration categoria_pecas_de_produto)');
+        const catPecasId=catPecas[0].id;
         // rechecagem imediata: só entra o código que continua sem nenhuma linha em nenhuma tabela
         const prods=await sbTodos('/produtos?select=codigo&order=id');
         const existentes=new Set(prods.map(p=>normCod(p.codigo)));
         const lista=SUPPLY_NOVOS.filter(n=>!existentes.has(normCod(n.cod)));
         let criados=0, erros=0;
         for(let i=0;i<lista.length;i+=200){
-            const lote=lista.slice(i,i+200).map(n=>({tabela_id:1,codigo:n.cod,modelo:String(n.nome).slice(0,200),pv_sp:0,porte:'Pequenas',icms:0,ipi:0,ncm:fmtNcmSupply(n.ncm).slice(0,20),categoria_id:null,status:'ativo',somente_2027:true}));
+            const lote=lista.slice(i,i+200).map(n=>({tabela_id:1,codigo:n.cod,modelo:String(n.nome).slice(0,200),pv_sp:0,porte:'Pequenas',icms:0,ipi:0,ncm:fmtNcmSupply(n.ncm).slice(0,20),categoria_id:catPecasId,status:'ativo',somente_2027:true}));
             try{await sb('/produtos','POST',lote);criados+=lote.length;}
             catch(e){
                 // lote recusado (nada entrou): tenta item a item; o que falhar é pulado, nunca sobrescrito
