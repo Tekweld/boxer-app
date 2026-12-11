@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>
+// Tabela 2026 encerrada: a partir de 01/01/2027 (horario de Brasilia) esta pagina nunca mais aparece;
+// leva direto para a tabela 2027 (BMAX continua BMAX; qualquer outra vai para Revendas). Os dados de 2026 ficam no banco.
+(function(){var h=new Date(Date.now()-3*3600000).toISOString().slice(0,10);if(h>='2027-01-01'){var t=new URLSearchParams(location.search).get('t')==='2'?'2':'1';location.replace('/tabela-de-precos-2027-v2.html?t='+t);}})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Tabela de Preços Boxer - TESTE</title>
