@@ -25,7 +25,7 @@ Tabela `estados`, uma linha por UF. É **compartilhada por todas as telas** (Rev
 
 Como o fator de ICMS é escolhido: item com ICMS ≥ 17% em SP e UF diferente de SP usa `mult_icms18`; todos os outros usam `mult_4_icms`. Essa regra está em `fatorUF()` na `tabela-de-precos-2027-v2.html`.
 
-**Situação atual (dez/2026):** a regra do ICMS 18% está **ligada** (`ICMS18_ATIVO = true`, desde 08/12/2026) **só na tabela 2027 v2**. A tabela de produção (`tabela-de-precos.html`) e as propostas ainda aplicam `mult_4_icms` (0,925) a todos os itens, inclusive os de 18%. Com o 0,75, itens de 18% fora de SP ficam cerca de 19% mais baratos (0,75 ÷ 0,925 = 0,811). Preço de referência validado: Arame Mig E70S-6 5Kg (cód. 1570001, PV SP R$ 88,49) = R$ 89,84 em SP, R$ 70,69 em MG e R$ 73,90 em AM. Para mudar o valor, edite a coluna na aba Estados do admin.
+**Situação atual (dez/2026):** a regra do ICMS 18% está **ligada** (desde 08/12/2026; não há chave no código: vale o que estiver em `estados.mult_icms18`, para desligar iguala-se ao `mult_4_icms`) **na tabela 2027 v2 e no preço 2027 do Hub** (a mesma coluna, lida ao vivo). A tabela de produção (`tabela-de-precos.html`) e as propostas ainda aplicam `mult_4_icms` (0,925) a todos os itens, inclusive os de 18%. Com o 0,75, itens de 18% fora de SP ficam cerca de 19% mais baratos (0,75 ÷ 0,925 = 0,811). Preço de referência validado: Arame Mig E70S-6 5Kg (cód. 1570001, PV SP R$ 88,49) = R$ 89,84 em SP, R$ 70,69 em MG e R$ 73,90 em AM. Para mudar o valor, edite a coluna na aba Estados do admin.
 
 ## Onde a fórmula está no código
 

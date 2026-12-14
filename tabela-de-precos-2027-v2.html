@@ -485,10 +485,10 @@ const REGRAS_TID = (TID === 1) ? 4 : TID; // regras da nova politica (a tabela a
 let PMAI = {};
 const MULT_TID = (TID === 1) ? 4 : (TID === 2 ? 5 : TID); // 2027: Revendas usa os multiplicadores das regras novas (tabela 4)
 // ICMS 18% em SP -> 4% fora de SP: fator proprio (estados.mult_icms18, 0,75). LIGADO em 08/12/2026 apos validar o preco de referencia (Arame 1570001: MG R$ 70,69 / AM R$ 73,90).
-const ICMS18_ATIVO = true;
+// O fator vem so de estados.mult_icms18 (aba Estados do Admin) e o Hub le a mesma coluna: para desligar nos dois, igualar ao mult_4_icms.
 function fatorUF(st, p) {
     const base = parseFloat(st.mult_4_icms);
-    if (!ICMS18_ATIVO || !p || st.uf === 'SP') return base;
+    if (!p || st.uf === 'SP') return base;
     const f = parseFloat(st.mult_icms18);
     return (parseFloat(p.icms) >= 17 && f > 0) ? f : base;
 }
@@ -996,7 +996,7 @@ async function load() {
 async function carregarDados(recarga) {
     const [tabelaRes, estadosRes, multsRes, prodsRes, catsRes, comsRes, estoqueRes, pmaRes, futuroRes, futuroRevRes] = await Promise.all([
         sbFetch('/tabelas?id=in.('+TID+','+MULT_TID+')&select=*'),
-        sbFetch('/estados?select=uf,mult_4_icms,mult_total,bmax_ativo' + (ICMS18_ATIVO ? ',mult_icms18' : '') + '&order=uf'),
+        sbFetch('/estados?select=uf,mult_4_icms,mult_total,bmax_ativo,mult_icms18&order=uf'),
         sbFetch('/multiplicadores?tabela_id=eq.'+MULT_TID+'&select=segmento,classe,porte,categoria_grupo,valor'),
         sbFetch('/produtos?tabela_id=eq.'+TID+'&ativo=eq.true&pv_sp=gt.0&select=codigo,modelo,pv_sp,porte,icms,ipi,ncm,categoria_id&order=pv_sp'),
         sbFetch('/categorias?tabela_id=eq.'+TID+'&select=id,nome,ordem,categoria_grupo&order=ordem'),
