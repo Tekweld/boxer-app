@@ -1596,7 +1596,7 @@ function limparSelecao() {
 
 function gerarProposta() {
     if (selecionados.size === 0) return;
-    if (TID === 2) { alert('Os preços da BMAX da tabela JAN/2027 ainda não geram proposta (valem a partir de 01/01/2027). Para gerar uma proposta agora, use a tabela atual (tabela-de-precos.html?t=2).'); return; }
+    if (TID === 2 && new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10) < '2027-01-01') { alert('Os preços da BMAX da tabela JAN/2027 ainda não geram proposta (valem a partir de 01/01/2027). Para gerar uma proposta agora, use a tabela atual (tabela-de-precos.html?t=2).'); return; }
     selecionados.forEach((it, c) => { it.quantidade = QTD[c] > 0 ? QTD[c] : 1; });
     logUso('gerar_proposta', { itens: [...selecionados.values()].map(i => i.codigo + ' x' + i.quantidade), uf: cState, segmento: cSeg, classe: cCls, grupo: cCatGrupo || null });
     sessionStorage.setItem('proposta_draft', JSON.stringify({
