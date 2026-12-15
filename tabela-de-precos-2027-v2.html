@@ -998,14 +998,14 @@ async function carregarDados(recarga) {
         sbFetch('/tabelas?id=in.('+TID+','+MULT_TID+')&select=*'),
         sbFetch('/estados?select=uf,mult_4_icms,mult_total,bmax_ativo,mult_icms18&order=uf'),
         sbFetch('/multiplicadores?tabela_id=eq.'+MULT_TID+'&select=segmento,classe,porte,categoria_grupo,valor'),
-        sbFetch('/produtos?tabela_id=eq.'+TID+'&ativo=eq.true&pv_sp=gt.0&select=codigo,modelo,pv_sp,porte,icms,ipi,ncm,categoria_id&order=pv_sp'),
+        sbFetchAll('/produtos?tabela_id=eq.'+TID+'&ativo=eq.true&pv_sp=gt.0&select=codigo,modelo,pv_sp,porte,icms,ipi,ncm,categoria_id&order=pv_sp,codigo'),
         sbFetch('/categorias?tabela_id=eq.'+TID+'&select=id,nome,ordem,categoria_grupo&order=ordem'),
         sbFetch('/comissoes?tabela_id=eq.'+TID+'&select=segmento,classe,categoria_grupo,rep_pct,revenda_pct,vendedor_tecnico_pct'),
         IS_TEST ? sbFetchAll('/estoque_zenerp?select=codigo,quantity_balance') : Promise.resolve([]),
         TID === 1 ? sbFetch('/tabela_pma_itens?ativo=eq.true&select=codigo,grupo,teto_hibrido,teto_ecommerce,pma_brl').catch(() => []) : Promise.resolve([]),
-        sbFetch('/preco_futuro?tabela_id=eq.' + TID + '&select=codigo,pv_sp_novo,vigencia&limit=2000').catch(() => []),
+        sbFetchAll('/preco_futuro?tabela_id=eq.' + TID + '&select=codigo,pv_sp_novo,vigencia&order=codigo').catch(() => []),
         // BMAX (tabela 2): as maquinas seguem a Revendas (pv_sp = Revendas x 1,308, regra do banco: trigger sync_bmax_pv_sp_from_revenda), entao o reajuste da Revendas vale aqui automaticamente
-        TID === 2 ? sbFetch('/preco_futuro?tabela_id=eq.1&select=codigo,pv_sp_novo,vigencia&limit=2000').catch(() => []) : Promise.resolve([])
+        TID === 2 ? sbFetchAll('/preco_futuro?tabela_id=eq.1&select=codigo,pv_sp_novo,vigencia&order=codigo').catch(() => []) : Promise.resolve([])
     ]);
     PMAI = {}; (pmaRes || []).forEach(r => { PMAI[r.codigo] = r; });
 
