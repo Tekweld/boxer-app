@@ -131,6 +131,7 @@ tbody td{padding:8px 12px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 <select id="prodCatFilter" class="select-sm" onchange="filterProdutos()"><option value="TODAS">Todas as categorias</option></select>
 <input type="text" id="prodSearch" placeholder="Buscar..." style="width:200px;padding:6px 10px;font-size:12px" oninput="filterProdutos()">
 <button class="btn btn-warn btn-sm admin-only hidden" onclick="openReajusteModal()">% Reajuste em Massa</button>
+<button class="btn btn-outline btn-sm" id="btnExportProd" onclick="exportarProdutosExcel()" title="Baixa um Excel com todos os produtos ativos de Revendas e BMAX (tabela atual + novos 2027 ocultos), sem Fora de linha e sem Excluídos">📥 Exportar Excel</button>
 <button class="btn btn-outline btn-sm" id="btnSyncPdm" onclick="syncPdmTabelaPrecos()">🔄 Sincronizar PDM</button>
 <button class="btn btn-primary btn-sm" id="btnNovoProd" onclick="openProdModal()">+ Novo</button>
 </div></div>
@@ -495,6 +496,74 @@ async function loadProdutos(){
         renderProd(allProd);
     } catch (e) {
         document.getElementById('prodTableWrap').innerHTML = `<div style="text-align:center;padding:20px;color:#dc2626">Erro ao carregar produtos: ${e.message}</div>`;
+    }
+}
+// ===== EXPORTAR PRODUTOS PARA EXCEL (.xlsx gerado no navegador, sem biblioteca) =====
+// Exporta Revendas e BMAX, somente status "ativo" (sem Fora de linha e sem Excluídos), tabela atual + novos 2027 ocultos.
+// Não depende dos filtros da tela. "Revendas Teste" fica de fora.
+function xlsxCrc32(u8){let c,crc=-1;if(!xlsxCrc32.t){xlsxCrc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;xlsxCrc32.t[n]=c>>>0;}}for(let i=0;i<u8.length;i++)crc=xlsxCrc32.t[(crc^u8[i])&255]^(crc>>>8);return(crc^-1)>>>0;}
+function xlsxZip(arquivos){
+    const enc=new TextEncoder(),partes=[],central=[];let off=0;
+    const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+    arquivos.forEach(([nome,txt])=>{
+        const nb=enc.encode(nome),db=enc.encode(txt),crc=xlsxCrc32(db);
+        const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
+        partes.push(lh,nb,db);
+        central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+        off+=lh.length+nb.length+db.length;
+    });
+    let tamCentral=0;central.forEach(x=>tamCentral+=x.length);
+    const fim=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(arquivos.length),...u16(arquivos.length),...u32(tamCentral),...u32(off),...u16(0)]);
+    return new Blob([...partes,...central,fim],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function xlsxMontar(cabecalho,linhas){
+    const esc=s=>String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const col=i=>String.fromCharCode(65+i);
+    const cel=(v,i,r,estilo)=>{
+        const ref=col(i)+r;
+        if(typeof v==='number'&&isFinite(v))return `<c r="${ref}"${estilo?` s="${estilo}"`:''}><v>${v}</v></c>`;
+        if(v===''||v==null)return '';
+        return `<c r="${ref}" t="inlineStr"${estilo?` s="${estilo}"`:''}><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+    };
+    // estilos: 1=cabeçalho em negrito · 2=preço #,##0.00 · 3=ICMS 0.0"%"
+    const estCol={3:2,4:3};
+    let sd=`<row r="1">${cabecalho.map((h,i)=>cel(h,i,1,1)).join('')}</row>`;
+    linhas.forEach((l,n)=>{sd+=`<row r="${n+2}">${l.map((v,i)=>cel(v,i,n+2,estCol[i]||0)).join('')}</row>`;});
+    const larg=[14,60,30,14,9,13,22,16];
+    const ult=col(cabecalho.length-1)+(linhas.length+1);
+    const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',RNS='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    return [
+        ['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+        ['_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+        ['xl/workbook.xml',X+`<workbook ${NS} ${RNS}><sheets><sheet name="Produtos" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+        ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+        ['xl/styles.xml',X+`<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0&quot;%&quot;"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+        ['xl/worksheets/sheet1.xml',X+`<worksheet ${NS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${larg.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData><autoFilter ref="A1:${ult}"/></worksheet>`]
+    ];
+}
+async function exportarProdutosExcel(){
+    const btn=document.getElementById('btnExportProd');
+    const txtOrig=btn.textContent;
+    btn.disabled=true;btn.textContent='Exportando...';
+    try{
+        const prods=await sbTodos('/produtos?tabela_id=in.(1,2)&status=eq.ativo&select=codigo,modelo,pv_sp,icms,ncm,somente_2027,tabela_id,categorias(nome)&order=tabela_id,somente_2027,modelo,id');
+        const cab=['Código','Modelo','Categoria','PV SP','ICMS','NCM','Tag','Tag - Revendas ou BMAX'];
+        const linhas=prods.map(p=>[
+            p.codigo||'',p.modelo||'',p.categorias?.nome||'SEM CATEGORIA',
+            p.pv_sp==null?'':parseFloat(p.pv_sp),p.icms==null?'':parseFloat(p.icms),p.ncm||'',
+            p.somente_2027?'Novos 2027 ocultos':'Tabela atual',
+            p.tabela_id===2?'BMAX':'Revendas'
+        ]);
+        const blob=xlsxZip(xlsxMontar(cab,linhas));
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+        a.download='produtos-'+new Date().toISOString().slice(0,10)+'.xlsx';a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+        toast(linhas.length+' item(ns) exportado(s) para Excel');
+    }catch(e){
+        toast('Erro ao exportar: '+e.message,'error');
+    }finally{
+        btn.disabled=false;btn.textContent=txtOrig;
     }
 }
 async function syncPdmTabelaPrecos(){
