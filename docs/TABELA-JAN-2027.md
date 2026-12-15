@@ -7,7 +7,6 @@ Atualizado em 02/12/2026. Fonte da verdade do que foi decidido, construído e do
 |---|---|
 | Revendas (final) | https://app.boxersoldas.com.br/tabela-de-precos-2027-v2.html?t=1 |
 | BMAX (final) | https://app.boxersoldas.com.br/tabela-de-precos-2027-v2.html?t=2 |
-| Página simples de 2027 (reserva) | https://app.boxersoldas.com.br/tabela-de-precos-2027.html?t=1 |
 | Tabela oficial de 2026 (não tocar sem "pode" + vigência) | https://app.boxersoldas.com.br/tabela-de-precos.html?t=1 |
 | Tabela de teste (política nova, interna) | https://app.boxersoldas.com.br/tabela-teste.html?t=1 |
 
