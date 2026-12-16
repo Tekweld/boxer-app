@@ -1,6 +1,6 @@
 # Tabela de Preços JAN/2027 — guia de continuidade
 
-Atualizado em 02/12/2026. Fonte da verdade do que foi decidido, construído e do que falta. Leia antes de mexer na tabela de 2027, nos multiplicadores, no plano de aumentos ou no acesso/orçamento da tabela.
+Atualizado em 16/12/2026 (PMA 37 itens fechado; reajuste ICMS 18% e itens ocultos no Hub, ver 9b, 9d e regras-de-preco.md). Fonte da verdade do que foi decidido, construído e do que falta. Leia antes de mexer na tabela de 2027, nos multiplicadores, no plano de aumentos ou no acesso/orçamento da tabela.
 
 ## 1. Links
 | O quê | Link |
@@ -65,9 +65,9 @@ Plano `Reajuste JAN/2027`, vigência 01/01/2027, status **aprovado**. Regras por
 - Despublicar: Admin → "Despublicar" (a página passa a mostrar o preço atual). A v2 sai do ar apagando o arquivo.
 
 ## 8. Desligado e pendente
-1. **ICMS 18% (SP) para 4% (fora de SP):** fator 0,75 em `estados.mult_icms18` (existe, editável na aba Estados). Na página `ICMS18_ATIVO=false`; o Hub não usa. Ligar só após validar um preço de referência (ex.: Arame em MG/AM) e confirmar a composição do `mult_total`. 458 itens têm ICMS 18% em SP; ligado, o preço fora de SP cai cerca de 19% neles.
-2. **PMA 2027 e política V3:** em andamento (rascunho de planilha e PDF; ver §9b e §9c; vigência do PMA × aviso de 30 dias em aberto). Falta fechar MINI MONSTRO, HARDCUT 52 e HARDCUT 52 BV, gerar o PDF final para o link da política de revendas e recalcular `tabela_pma_itens.pma_brl` se o André quiser o banco alinhado (o valor em R$ do PMA vive só no documento).
-3. **Virada:** falta a função de aplicar os aumentos na tabela oficial (só existe a de reduções); só com "pode" e data de vigência. A BMAX acompanha pelo trigger.
+1. **ICMS 18% (SP) para 4% (fora de SP): FECHADO (11/12 e 16/12/2026).** Fator 0,75 mantido em `estados.mult_icms18`, ligado na tabela v2 e no Hub. A compensação é feita por reajuste de lista dos itens 18%, ver §9d.
+2. **PMA 2027 e política V3:** PMA fechado em 16/12/2026 (37 itens, ver §9b); PDF `PMA 01-27.pdf` e planilha refeitos; virada do banco por job em 01/01/2027. Política V3: ver §9c (vigência do PMA × aviso de 30 dias: o André mandou ignorar a divergência; o PDF diz 04/01/2027).
+3. **Virada:** a função `reajuste_aplicar_aumentos` existe e já está no banco; só roda com "pode" e na data de vigência. A BMAX acompanha pelo trigger.
 4. **Comunicar à equipe:** Híbrido 2 mais barato, Ecommerce +7% a +21%, Física Grandes +8% a +17%, BMAX Máquinas, e as reduções de 43 itens.
 
 ## 9. Referências de análise (SP, vendas BAV 2026 até 16/11, R$ 91,5 mi)
@@ -76,11 +76,19 @@ Reajuste de lista ponderado por receita: +4,15% (média simples dos 549: +0,46%)
 ## 9b. PMA JAN/2027 (preço mínimo anunciado)
 Vigência **somente 01/01/2027**. Arquivos de trabalho (fora do repositório): `Tabela de Preços\PMA 2027\` (`Tabela PMA raiz_2027_RASCUNHO.xlsx`, `PMA 01-27_RASCUNHO.pdf`, `STATUS-PMA-2027.md`). Planilha e PDF vigentes: `Comercial\Geral\PMA\` (`Tabela PMA raiz_2026.xlsx`, `PMA 04-26.pdf`).
 - **Regra:** PMA = preço do Híbrido classe 1 (SP, 2027) ÷ 0,70, arredondado ao final 9 (30% de margem do Híbrido 1 no PMA). Grandes: Híbrido 1 × 1,30. Salvaguardas: nunca sobe menos que o reajuste do item, nunca reduz o PMA anterior, itens irmãos com o mesmo PMA.
-- **Lista:** 38 itens ordenados pelo valor do PMA (máscaras do mais barato ao mais caro). Entram DURAMAX 250, MIGFLEX 180 BV e HARDCUT 52 BV; saem TOUCH145 e todos os combos.
+- **Arredondamento:** ao final 9 mais próximo (fórmula da planilha); a salvaguarda "nunca sobe menos que o reajuste" pode elevar o valor (OPTIARC 90: regra 199, PMA 209; SPECTRA 360/360B: regra 819, PMA 829). O PMA é sobre SP, sem frete nem logística.
+- **Lista (fechada em 16/12/2026):** 37 itens ordenados pelo valor do PMA (máscaras do mais barato ao mais caro). Entram DURAMAX 250, MIGFLEX 180 BV e HARDCUT 52 BV; saem TOUCH145, todos os combos e a OPTIARC 120 (fora de linha). Máscaras: BS20 39, OPTIARC 70 129, OPTIARC 90 209, BS45 209, BS50 229, BS120 459, BS120X 459, SPECTRA 180/180B 519, SPECTRA 360/360B 829.
 - **Decididos pelo gerente comercial:** FLAMA 161 BV 979 (× 1,40), MINI FLAMA 659 (= TOUCH 150 BV), FLAMA 201/221 1.499, MIGFLEX 160 BV 2.899, MIGFLEX 180 BV 3.499, DURAMAX 250 2.199, ALUTIG 280 7.999, HARDMIG 325 FLEX 8.179.
-- **Pendentes:** MINI MONSTRO (549, 579 ou 589) e HARDCUT 52 / 52 BV (se o preço correto do 52 for o do BV, PMA 4.269).
+- **Decididos depois:** MINI MONSTRO 499; HARDCUT 52 BV 4.269 e HARDCUT 52 4.729. Nada pendente no PMA.
 - **Teto mensal por item:** não aparece no PDF do PMA; fica somente na Política Comercial das Revendas (redação com critérios objetivos, revisão do advogado).
 - Margens de quem compra no PMA (SP, antes de frete): Física 1/2/3 cerca de 36/33/30%; Híbrido 1 e 2 cerca de 30% e 25%; Ecommerce 1 e 2 cerca de 24% e 18% (9% e 3% após taxa de marketplace de 15%).
+
+## 9d. Reajuste dos itens ICMS 18% (fechado em 16/12/2026)
+Objetivo: defender a margem depois do fator 0,75 (18% em SP vira 4% fora de SP). Regras do plano "Reajuste JAN/2027" (506 ativas), sobre o preço atual da v2 (`preco_futuro` quando existe, senão `produtos.pv_sp`), compostas com o reajuste já publicado; 2.326 preços publicados em `preco_futuro`. Fonte única das regras: `Tabela de Preços\DECISOES-TABELA-2027-REGRAS.md`.
+- **Percentuais:** arames +10%; acessórios de máquinas e de máscaras +10%; luvas +6,9%; consumíveis tochas plasma +5% e +7%; periféricos +5% e +8,5%; tochas MIG-MAG +5% e +8%; vista explodida plasma +5% e +8%; ferramentas +5% e +5%; demais itens 18% +5%; peças "somente 2027" +5% (sem base de 2026; as de 8,8% sem reajuste); reguladores sem reajuste novo (passaram a ICMS 8,8%).
+- **Máscaras:** BS20, OPTIARC 70, BS45, SPECTRA 180/180B sem novo; OPTIARC 90 +5% (140,57); BS50 155,74 (mesmo SP da BS45, +16,4%); BS120 e BS120X 315,67; SPECTRA 360/360B 566,52. OPTIARC 120 fora de linha.
+- **Resultado esperado vs 2026 (volume constante, sem custo, 547 itens, R$ 70,7 mi):** itens 18% SP +R$ 350 mil, fora de SP −R$ 329 mil, saldo +R$ 21 mil; tabela inteira +6,4%.
+- **Hub:** itens ocultos (`somente_2027`) aparecem no Hub desde já, com o preço 2027 publicado e `a_partir = 1` (ver `regras-de-preco.md`). A v2 não lista itens ocultos.
 
 ## 9c. Política Comercial das Revendas V3 JAN/2027 (minuta de 03/12/2026)
 Documento: `Tabela de Preços\Politica_Comercial_Revendas_Boxer_V3_JAN2027_MINUTA.docx` (fora do repositório; base: minuta de 16/11; a V1 vigente é de 29/07/2026). Quadro do que mudou e pendências: `Politica_V3_JAN2027_O_que_mudou_e_pendencias.md`. Passagem para o chat de políticas: `HANDOFF-Politica-Comercial-Revendas-V3.md`.

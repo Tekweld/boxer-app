@@ -53,7 +53,7 @@ O botão **Sincronizar PDM** do `admin_supabase.html` roda dois passos: a atuali
 - Itens ativos no admin que o Supply marca como inativos/em desenvolvimento só geram **alerta** (com botão "Fora de linha" item a item); a decisão é do Bruno.
 - Diferença de NCM entre Supply e cadastro é só informativa.
 
-**`produtos.somente_2027`:** `true` esconde o item da tabela atual (`tabela-de-precos.html`), do Hub e da leitura pública (a política `leitura_publica_produtos` exige `somente_2027 = false`). Usuário logado continua lendo (`leitura_autenticada_produtos`), então a `tabela-de-precos-2027-v2.html` mostra o item assim que ele ganhar PV SP (a v2 só lista `pv_sp > 0`). No admin, o filtro **Origem** separa "Tabela atual", "Novos 2027" e "Todos", e a caixa "Somente 2027" do modal (só administrador altera) libera o item para a tabela atual. Ao dar preço a um item novo, escolha a categoria e confira o ICMS (a regra do ICMS 18% depende dele).
+**`produtos.somente_2027`:** `true` esconde o item da tabela atual (`tabela-de-precos.html`), do Hub e da leitura pública (a política `leitura_publica_produtos` exige `somente_2027 = false`). Usuário logado continua lendo (`leitura_autenticada_produtos`), mas desde 16/12/2026 a `tabela-de-precos-2027-v2.html` filtra `somente_2027=false` e **não lista** itens ocultos, mesmo com preço. No Hub o oculto aparece com preço (ver cuidados abaixo). No admin, o filtro **Origem** separa "Tabela atual", "Novos 2027" e "Todos", e a caixa "Somente 2027" do modal (só administrador altera) libera o item para a tabela atual. Ao dar preço a um item novo, escolha a categoria e confira o ICMS (a regra do ICMS 18% depende dele).
 
 Na virada da tabela 2027, os itens liberados precisam ter `somente_2027 = false`.
 
@@ -70,7 +70,8 @@ O **Supply é a base**: o que se cria aqui a partir dele é o que o Hub deve seg
 **Cuidados com o Hub** (lê as mesmas tabelas):
 
 - `comercial.hub_v_catalogo` lê `produtos` com o token do usuário logado, que enxerga os itens ocultos; por isso a view ignora `somente_2027 = true` ao buscar a categoria de preço. Sem isso, dar categoria aos itens novos tiraria as peças do Hub de "sem preço na tabela".
-- A sync de peças do Hub (`api/sync-pdm.js`, leitura de `produtos` com chave de serviço) precisa de `&somente_2027=eq.false`; as leituras com `pv_sp>0` (`sync-pdm.js`, `sync-estoque.js`) e as funções `comercial.hub_fn_precos_*` também, **antes de dar preço a qualquer item oculto**.
+- A sync de peças do Hub (`api/sync-pdm.js`, leitura de `produtos` com chave de serviço) precisa de `&somente_2027=eq.false`; as leituras com `pv_sp>0` (`sync-pdm.js`, `sync-estoque.js`) também.
+- **Decisão de 16/12/2026 (substitui a regra anterior de esconder as peças no Hub):** o Hub mostra os itens ocultos com preço desde já. Funções `comercial.hub_fn_precos_cliente`, `_parametro` e `_tabela` sem o filtro `somente_2027`; para item oculto a base é `preco_futuro.pv_sp_novo` (senão `pv_sp`). `comercial.hub_fn_precos_2027_base` dá `a_partir = 1` ao oculto, sem depender de estoque. Para liberar de vez na tabela: desmarcar `somente_2027` no Admin.
 
 Antes da carga inicial (08/12/2026) foi criada a cópia `produtos_bkp_20261208` (sem acesso pela API) para reversão.
 
