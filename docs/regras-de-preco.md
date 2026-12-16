@@ -71,7 +71,7 @@ O **Supply é a base**: o que se cria aqui a partir dele é o que o Hub deve seg
 
 - `comercial.hub_v_catalogo` lê `produtos` com o token do usuário logado, que enxerga os itens ocultos; por isso a view ignora `somente_2027 = true` ao buscar a categoria de preço. Sem isso, dar categoria aos itens novos tiraria as peças do Hub de "sem preço na tabela".
 - A sync de peças do Hub (`api/sync-pdm.js`, leitura de `produtos` com chave de serviço) precisa de `&somente_2027=eq.false`; as leituras com `pv_sp>0` (`sync-pdm.js`, `sync-estoque.js`) também.
-- **Decisão de 16/12/2026 (substitui a regra anterior de esconder as peças no Hub):** o Hub mostra os itens ocultos com preço desde já. Funções `comercial.hub_fn_precos_cliente`, `_parametro` e `_tabela` sem o filtro `somente_2027`; para item oculto a base é `preco_futuro.pv_sp_novo` (senão `pv_sp`). `comercial.hub_fn_precos_2027_base` dá `a_partir = 1` ao oculto, sem depender de estoque. Para liberar de vez na tabela: desmarcar `somente_2027` no Admin.
+- **Decisão de 16/12/2026 (substitui a regra anterior de esconder as peças no Hub):** o Hub mostra os itens ocultos com preço desde já. Funções `comercial.hub_fn_precos_cliente`, `_parametro` e `_tabela` sem o filtro `somente_2027`; para item oculto a base é `preco_futuro.pv_sp_novo` (senão `pv_sp`). `comercial.hub_fn_precos_2027_base` dá `a_partir = 1` ao oculto, sem depender de estoque. `comercial.hub_v_catalogo`: a categoria do item oculto continua o fallback "PEÇAS", mas `sem_preco_tabela` é falso quando existe `pv_sp > 0` (sem isso o card pedia preço digitado). Para liberar de vez na tabela: desmarcar `somente_2027` no Admin.
 
 Antes da carga inicial (08/12/2026) foi criada a cópia `produtos_bkp_20261208` (sem acesso pela API) para reversão.
 
